@@ -108,13 +108,15 @@
   }
   // Print backgrounds are cached. Only the foreground performance changes on a frame.
   const sets = new Map();
-  function scenery(role) {
-    if (sets.has(role.code)) return sets.get(role.code);
+  const thumbnails = new Map();
+  function scenery(role, small) {
+    const cache = small ? thumbnails : sets;
+    if (cache.has(role.code)) return cache.get(role.code);
     const cv = document.createElement('canvas');
-    cv.width = 1080;
-    cv.height = 771;
+    cv.width = small ? 300 : 1080;
+    cv.height = small ? 214 : 771;
     const c = cv.getContext('2d');
-    c.scale(1.5, 1.5);
+    c.scale(cv.width / 720, cv.height / 514);
     const { code, color } = role;
     const fills = {
       EDIT: '#303065',
@@ -246,7 +248,13 @@
           c.save();
           c.translate(i % 2 ? 630 : 77, 115 + 67 * i);
           c.rotate(i % 2 ? 0.32 : -0.21);
-          draw(c, 'M0 30 C-69 -8 -15 -49 0 -23 C20 -54 65 -10 0 30Z', i % 3 ? paper : yellow, ink, 4);
+          draw(
+            c,
+            'M0 30 C-69 -8 -15 -49 0 -23 C20 -54 65 -10 0 30Z',
+            i % 3 ? paper : yellow,
+            ink,
+            4,
+          );
           c.restore();
         }
       }
@@ -269,7 +277,7 @@
     c.ellipse(360, 438, 172, 13, 0, 0, pi * 2);
     c.fillStyle = '#15132b99';
     c.fill();
-    sets.set(code, cv);
+    cache.set(code, cv);
     if (sets.size > 3) sets.delete(sets.keys().next().value);
     return cv;
   }
@@ -293,7 +301,7 @@
     else for (let j = 0; j < 3; j++) dot(c, -20 + j * 18, 18 + 3 * Math.sin(t * 24 + j), 4, ink);
     c.restore();
   }
-  function stage(c, role, t) {
+  function stage(c, role, t, small = false) {
     c.save();
     c.beginPath();
     c.rect(0, 0, 720, 514);
@@ -308,7 +316,7 @@
       HYactors.LATE(c, raccoon, t);
       c.restore();
     } else {
-      c.drawImage(scenery(role), 0, 0, 720, 514);
+      c.drawImage(scenery(role, small), 0, 0, 720, 514);
       for (const [i, [x, y]] of [
         [103, 249],
         [182, 88],
@@ -326,7 +334,7 @@
       HYactors[code](c, cast, t);
       c.restore();
     }
-    cue(c, code, t);
+    if (!small) cue(c, code, t);
     c.restore();
   }
   function poster(c, role, t) {

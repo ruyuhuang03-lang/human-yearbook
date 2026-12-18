@@ -66,7 +66,7 @@ function checkedHtml(file) {
   } catch {
     throw new ExportIssue('请选择不超过 64 MiB 的本地年报 HTML 文件。');
   }
-  const marker = /<meta\s+name=["']generator["']\s+content=["']Human Yearbook 0\.[3456]["']\s*\/?\s*>/i;
+  const marker = /<meta\s+name=["']generator["']\s+content=["']Human Yearbook 0\.[34567]["']\s*\/?\s*>/i;
   const header = raw.split(/<\/head\s*>|<body\b/i, 1)[0];
   if (!marker.test(header)) throw new ExportIssue('该文件缺少 Human Yearbook 年报标识，已取消导出。');
   const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">`;

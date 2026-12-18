@@ -3,9 +3,6 @@ import { normalize } from './input.mjs';
 import { art, chapters, esc, invite, partnerCards } from './story.mjs';
 import people from './characters.js';
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
-const code =
-  'data:image/svg+xml;base64,' +
-  Buffer.from(read('../assets/invite/invite.svg')).toString('base64');
 const icon = (d) =>
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
   d +
@@ -70,6 +67,7 @@ export function buildReport(input) {
     'score',
     'sound',
     'player',
+    'lineup',
     'chapters',
   ]
     .map((name) => read('motion/' + name + '.js'))
@@ -99,7 +97,7 @@ export function buildReport(input) {
     .replaceAll('--', '—');
   return [
     '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
-    '<meta name="generator" content="Human Yearbook 0.6">',
+    '<meta name="generator" content="Human Yearbook 0.7">',
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;font-src data:;base-uri 'none';form-action 'none'\">",
     '<meta name="theme-color" content="#14122d">',
@@ -148,10 +146,8 @@ export function buildReport(input) {
       '重看一遍</button><button class="action" data-save>' +
       down +
       '保存整张长图</button><button class="partner" data-reels>九型放映室 · 领走你的动图 ↗</button><button class="partner" id="meet">朋友测完了？来张双人合照 ↗</button></footer>',
-    '<dialog id="code" aria-labelledby="codeTitle"><h2 id="codeTitle">跟你的 Agent 说</h2><p id="hint">扫码或复制下方口令，粘贴给常聊的 AI。<br>只含通用提示词和 GitHub 项目地址。</p>',
-    '<img alt="人类使用报告测试口令" src="' +
-      code +
-      '"><textarea readonly aria-label="通用口令" id="promptText">' +
+    '<dialog id="code" aria-labelledby="codeTitle"><h2 id="codeTitle">你的 AI 会把你画成哪一只？</h2><p id="hint">复制这段话，发给你常用的 Agent。</p>',
+    '<div id="castPreview" aria-hidden="true"></div><textarea readonly aria-label="通用口令" id="promptText">' +
       esc(invite.text) +
       '</textarea>',
     '<button class="action primary" data-copy>' +
