@@ -27,7 +27,7 @@ test('public example is consistent with the fictional messages, including the fi
   assert.equal(s.returns, 8);
   assert.equal(s.memoryRelation, 'different');
 });
-test('every cover can produce fragments, nine pairing cards and a text-only QR invitation', () => {
+test('every cover can produce fragments, nine pairing cards and an animated nine-role invitation', () => {
   for (const c of people.codes) {
     const o = normalize({ year: 2026, code: c });
     const pages = chapters(o);
@@ -39,9 +39,18 @@ test('every cover can produce fragments, nine pairing cards and a text-only QR i
     assert.ok(pages[0].s.includes(people.profile(c).name));
     assert.match(pages[0].s, /对话片段/);
     assert.ok(pages.at(-1).s.includes('立马开测'));
-    assert.ok(pages.at(-1).s.includes(invite.repo));
+    const ending = pages.at(-1).s;
+    assert.ok(ending.includes(invite.repo));
+    assert.deepEqual(
+      [...ending.matchAll(/data-reels="([A-Z]+)"/g)].map((m) => m[1]),
+      people.codes,
+    );
+    assert.equal((ending.match(/class="cast-frame"/g) || []).length, 9);
+    assert.doesNotMatch(ending, /扫码|二维码|别上传/);
     const pairs = partnerCards(c);
     assert.equal(pairs.match(/<template id="duo-/g).length, 9);
+    assert.doesNotMatch(pairs, /扫码|二维码|invite\.svg/);
+    assert.equal(pairs.split(invite.repo).length - 1, 9);
     for (const partner of people.codes) {
       assert.ok(pairs.includes('duo-' + partner));
       for (const line of people.duo(c, partner).split('\n')) assert.ok(pairs.includes(line));
@@ -51,7 +60,8 @@ test('every cover can produce fragments, nine pairing cards and a text-only QR i
   assert.equal(invite.text, [...invite.lines, invite.repo].join('\n'));
   assert.doesNotMatch(invite.lines.join(''), /https?:|www\.|[?&]id=/i);
   assert.match(invite.text, /SKILL\.md[^]*人类使用报告/);
-  assert.equal(Buffer.byteLength(invite.text), 197);
+  assert.match(invite.text, /对话和记忆[^]*哪一型/);
+  assert.doesNotMatch(invite.text, /上传|扫码|二维码/);
   assert.ok(readFileSync(new URL('../README.md', import.meta.url), 'utf8').includes(invite.text));
 });
 test('only approved fields enter the offline document and visible strings are escaped', () => {
@@ -75,6 +85,8 @@ test('only approved fields enter the offline document and visible strings are es
   assert.ok(html.includes('font/woff2;base64,'));
   assert.ok(html.includes("default-src 'none'"));
   assert.ok(html.includes(invite.text));
+  assert.ok(html.includes('castPreview') && html.includes('window.HYlineup'));
+  assert.ok(!html.includes('扫码') && !html.includes('二维码'));
   assert.deepEqual(
     [...html.matchAll(/(?:src|href)="(https?:[^"]+)"/gi)].map((m) => m[1]),
     [invite.repo],
@@ -105,7 +117,7 @@ test('CLI refuses to overwrite a personal file or echo malformed content', (t) =
   assert.doesNotMatch(html, /id="night"|年度对账单/);
 });
 test(
-  'export of a full report fits the 1080px canvas including the QR section',
+  'export of a full report fits the 1080px canvas including all nine invitation portraits',
   { skip: process.env.HY_EXPORT_TEST !== '1' },
   (t) => {
     const dir = mkdtempSync(join(tmpdir(), 'hy-integration-'));

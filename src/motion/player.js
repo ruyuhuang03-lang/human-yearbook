@@ -145,12 +145,20 @@
   ready
     .then(() => {
       active = true;
+      document.documentElement.classList.add('has-reels');
       draw();
       start();
     })
     .catch(() => {
       button.hidden = true;
-      document.querySelectorAll('[data-reels]').forEach((b) => (b.hidden = true));
+      document.querySelectorAll('button[data-reels]').forEach((b) => (b.hidden = true));
+      document.querySelectorAll('.cast-pick').forEach((b) => {
+        b.onclick = null;
+        b.removeAttribute('tabindex');
+        b.removeAttribute('role');
+        b.setAttribute('aria-label', types[b.dataset.reels].name);
+      });
+      if (gallery.open) gallery.close();
     });
   function invalidate() {
     rev++;
@@ -182,7 +190,7 @@
     (b) =>
       (b.onclick = () => {
         gallery.showModal();
-        pick(list.indexOf(owner));
+        pick(list.indexOf(b.dataset.reels || owner));
       }),
   );
   gallery.addEventListener('close', () => {

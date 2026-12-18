@@ -56,6 +56,14 @@
       ctx.fillStyle = '#fff7e4';
       ctx.fillRect(0, 0, out.width, out.height);
       ctx.drawImage(img, 0, 0, out.width, out.height);
+      if (node === art) {
+        try {
+          await HYstage.ready;
+          HYlineup.print(ctx, out.width / art.viewBox.baseVal.width);
+        } catch {
+          // Keep the nine SVG portraits when the animation assets are unavailable.
+        }
+      }
       return out;
     } finally {
       URL.revokeObjectURL(src);
@@ -186,7 +194,6 @@
     if (!$('code').open) $('code').showModal();
   }
   $('promptBtn').onclick = showCode;
-  art.querySelector('[aria-label^="扫码"]').addEventListener('click', showCode);
   art.querySelectorAll('[role="button"]:not(.month-pick)').forEach((item) => {
     item.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -221,7 +228,7 @@
     if (ok) {
       $('code').close();
       window.HYshow.fx('copy');
-      say('已复制提示词和 GitHub 地址，发给你的 Agent 就能测。');
+      say('已复制！发给你的 Agent，看看它怎么说。');
     } else $('hint').textContent = '已选中下方口令，请长按文字复制。';
   }
   document.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = copy));
@@ -260,7 +267,7 @@
       take.download = take.dataset.owner + '-' + other + '-双人合照.png';
       $('pairInfo').textContent = matchMedia('(pointer:coarse)').matches
         ? '长按图片也能保存。'
-        : '合照仅含两个角色和通用测试口令。';
+        : '合照只带角色、搭档评语和项目地址。';
     } catch {
       if (ticket === version) $('pairInfo').textContent = '合照没有洗出来，请用浏览器重新打开。';
     }

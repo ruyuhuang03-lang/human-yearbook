@@ -77,9 +77,6 @@ main {
   height: auto;
   background: #fff7e4;
 }
-#art [aria-label^='扫码'] {
-  cursor: zoom-in;
-}
 #art text {
   user-select: text;
 }
@@ -227,6 +224,7 @@ footer .quiet {
   margin: 12px auto 0;
 }
 #toast {
+  pointer-events: none;
   position: fixed;
   z-index: 10;
   bottom: 40px;
@@ -288,12 +286,6 @@ dialog textarea {
   height: 128px;
   color: #363150;
   resize: none;
-}
-#code img {
-  width: 231px;
-  max-width: 100%;
-  background: white;
-  margin-bottom: 14px;
 }
 #picture {
   width: 100%;

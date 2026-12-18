@@ -5,9 +5,10 @@
 把下面这段发给能读取 GitHub 项目的 Agent，立马开测。
 
 ```text
-按这个项目的 SKILL.md，翻翻今年的旧账，
-给我做份有声动画版《人类使用报告》。
-嘴损点，别上传聊天记录。
+用这个项目的 SKILL.md 和模板，
+翻翻今年的对话和记忆，给我做份
+有声动画版《人类使用报告》。
+嘴损点，我倒要看看自己是哪一型！
 https://github.com/ruyuhuang03-lang/human-yearbook
 ```
 
@@ -19,11 +20,11 @@ https://github.com/ruyuhuang03-lang/human-yearbook
 
 **打开声音，听听 AI 加班的动静。** 原创配乐《楼上最后一盏灯》随年报自动播放。如果浏览器需要你先操作，轻点页面即可。点喇叭能一起关闭音乐和音效，动画可以单独暂停。滑到最后点「重看一遍」，故事和配乐都会回到开头，保留静音选择。
 
-[下载有声互动样报，用浏览器打开](https://github.com/ruyuhuang03-lang/human-yearbook/releases/download/v0.6.0/human-yearbook-demo.html) · [听 64 秒配乐](https://github.com/ruyuhuang03-lang/human-yearbook/releases/download/v0.6.0/last-light-upstairs.m4a)
+[下载有声互动样报，用浏览器打开](https://github.com/ruyuhuang03-lang/human-yearbook/releases/download/v0.7.0/human-yearbook-demo.html) · [听 64 秒配乐](https://github.com/ruyuhuang03-lang/human-yearbook/releases/download/v0.7.0/last-light-upstairs.m4a)
 
 样报里的改稿猫和全部对话均为虚构。
 
-<p align="center"><img src="docs/motion.gif" width="570" alt="九型动物动态图鉴与纯文本邀测码"></p>
+<p align="center"><img src="docs/motion.gif" width="570" alt="九型动物轮番上场，选一只像你的"></p>
 
 [![虚构年报节选，改稿猫的最后一版只活了五分钟](docs/yearbook.jpg)](docs/example.png)
 
@@ -34,7 +35,7 @@ https://github.com/ruyuhuang03-lang/human-yearbook
 把这段发到你常用的聊天里，最好选一段你们一起做过事情的对话。
 
 ```text
-给我写《人类使用报告》。今年轮到你这个 AI 搭档评价我。在允许范围内回看今年不同月份、不同项目的对话和长期偏好，排除本口令，看不全标片段版，不编数字，不追问、不上传。选一型，EDIT 九命改稿猫、AUTO 甩手掌柜豚、LATE 凌晨包工熊、PLUS 顺便八爪鱼、CITE 出处缉查鸮、SPEC 条条有狸、IDEA 脑洞繁殖兔、LOVE 情绪发薪柴、SAVE 记忆外包象。用真实脱敏小事补两刀，最后说句真心话。能交付文件就做成可下滑、可存长图的独立 HTML，给角色招牌动作，配默认开启的音乐和音效。末尾加「重看一遍」和「立马开测」，让朋友复制「按这个项目的 SKILL.md 给我做份有声版《人类使用报告》，别上传记录。https://github.com/ruyuhuang03-lang/human-yearbook」，聊天只发一句梗和链接。否则只给一张能截图的短卡。无线索就写待认领，吐槽你自己。
+给我写《人类使用报告》。今年轮到你这个 AI 搭档评价我。在允许范围内回看今年不同月份、不同项目的对话和长期偏好，排除本口令，看不全标片段版，不编数字，不追问。选一型，EDIT 九命改稿猫、AUTO 甩手掌柜豚、LATE 凌晨包工熊、PLUS 顺便八爪鱼、CITE 出处缉查鸮、SPEC 条条有狸、IDEA 脑洞繁殖兔、LOVE 情绪发薪柴、SAVE 记忆外包象。用真实脱敏小事补两刀，最后说句真心话。能交付文件就做成可下滑、可存长图的独立 HTML，给角色招牌动作，配默认开启的音乐和音效。末尾放九型角色动图、「重看一遍」和「立马开测」，让朋友复制「用这个项目的 SKILL.md 和模板，翻翻今年的对话和记忆，给我做份有声动画版《人类使用报告》。嘴损点，我倒要看看自己是哪一型！ https://github.com/ruyuhuang03-lang/human-yearbook」，聊天只发一句梗和链接。否则只给一张能截图的短卡。无线索就写待认领，吐槽你自己。
 ```
 
 [短口令](QUICK.txt) · [完整版口令，含角色和双人玩法](CHAT.txt) · [四个故事样例](docs/examples.md)
@@ -43,7 +44,7 @@ https://github.com/ruyuhuang03-lang/human-yearbook
 
 ## 把年报递给朋友
 
-打开 HTML，点最后一屏「立马开测」，或扫长图上的二维码。复制得到同一段通用提示词和 GitHub 地址，发给自己的 Agent。口令里没有你的记录或个人年报链接。对方的 AI 读不了仓库时，可以直接用上面的普通聊天口令。
+最后一屏，九只动物一起开工。点一只就能看它的完整表演、存下它的 GIF。点「立马开测」复制提示词和 GitHub 地址，发给自己的 Agent。长图保留九张角色定格、口令和地址。对方的 AI 读不了仓库时，可以直接用上面的普通聊天口令。
 
 等朋友报出四个字母，点年报末尾的「双人合照」选 TA 的类型。保存一张只有角色和组合笑话的合照，就能把个人统计留给自己。也可以在对话里接着问 **「我朋友是 PLUS，我俩合伙开公司，第一天会发生什么？」** 无需对方的聊天记录。
 
@@ -78,7 +79,7 @@ https://github.com/ruyuhuang03-lang/human-yearbook
 
 目录按本机记录分组，话题按中英文关键词匹配，可能漏算或误判。没有记录的月份显示横线。有权查看的记录不足时做片段版。
 
-本地助手只返回聚合信息。当前 AI 能看到这些统计和对话中已有的内容。年报和长图可能包含你自己的使用习惯、时段与脱敏故事。分享前请预览。项目不会自动发布。此为娱乐作品，角色代表协作习惯，不能当作心理测量。
+本地统计脚本只返回汇总，不发送聊天原文。当前 AI 能看到汇总，也可能使用平台已提供的记忆和允许检索的历史片段。年报和长图可能包含你自己的使用习惯、时段与脱敏故事。分享前请预览。项目不会自动发布。此为娱乐作品，角色代表协作习惯，不能当作心理测量。
 
 ## 给开发者
 

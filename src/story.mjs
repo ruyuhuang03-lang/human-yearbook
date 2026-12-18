@@ -5,6 +5,7 @@ const { profile, codes, duo } = people;
 const file = (name) => new URL('../assets/' + name, import.meta.url);
 const asset = (name) => readFileSync(file(name)).toString('base64');
 export const invite = JSON.parse(readFileSync(file('invite/invite.json'), 'utf8'));
+invite.text = [...invite.lines, invite.repo].join('\n');
 export const ink = '#191637',
   purple = '#b8a6ff',
   cream = '#fff7e4',
@@ -631,33 +632,86 @@ function letter(p, o) {
   // The signature sits clear of the roofline.
   return { title: '给你的信', h, s };
 }
+// The static portraits stay in the SVG for print and for readers without canvas.
+// The player uses the rectangles themselves to position the nine short performances.
+function lineup() {
+  return (
+    '<g id="lineup"><rect id="lineup-view" x="48" y="306" width="624" height="574" fill="none"/>' +
+    codes
+      .map((code, i) => {
+        const role = profile(code);
+        const x = 48 + (i % 3) * 212,
+          y = 306 + Math.floor(i / 3) * 196;
+        return (
+          '<g>' +
+          rect(x - 2, y - 2, 204, 186, ink, 3) +
+          rect(x, y, 200, 143, cream) +
+          animal(code, x + 100, y + 72, 134) +
+          rect(x, y + 143, 200, 39, role.color) +
+          text(x + 8, y + 172, code, 26, ink, 'D', 'start', 61) +
+          right(x + 193, y + 170, role.name, 21, ink, 'B', 120) +
+          '<rect class="cast-frame" x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="200" height="143" fill="none"/>' +
+          '<rect class="cast-pick" data-reels="' +
+          code +
+          '" role="button" tabindex="0" aria-label="播放 ' +
+          code +
+          ' ' +
+          role.name +
+          ' 的动图" x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="200" height="182" fill="transparent"/>' +
+          '</g>'
+        );
+      })
+      .join('') +
+    '</g>'
+  );
+}
 function invitation(p, o) {
-  const h = 1080;
+  const h = 1456;
   let s =
     rect(0, 0, 720, h, p.color) +
     rect(0, 0, 720, 300, 'url(#grain)') +
-    chapter('07', '轮到你了', 'YOUR TURN');
+    chapter('07', '轮到你了', '') +
+    cls('cast-label', right(672, 73, 'YOUR TURN', 21, ink, 'M')) +
+    text(
+      672,
+      73,
+      '点一只，看它怎么演你 ↗',
+      22,
+      ink,
+      'B',
+      'end',
+      356,
+      'class="cast-tip" display="none"',
+    );
   s += mid(185, '我的 AI 已经招了。', 57) + mid(271, '你是哪一型？', 79);
   s += star(78, 226, 26, white, -7) + star(633, 226, 26, gold, 10);
-  // One shared invitation supplies the speech bubble, copy button and QR.
+  s += lineup();
   const repo = esc(invite.repo);
-  s += rect(54, 324, 622, 304, ink, 22) + rect(46, 315, 622, 304, cream, 22, ink, 4);
+  s += rect(54, 917, 622, 330, ink, 22) + rect(46, 908, 622, 330, cream, 22, ink, 4);
   s +=
-    bot(74, 348, ink, cream, 0.68) +
-    text(129, 370, '跟你的 Agent 说', 29) +
-    right(639, 369, 'COPY & SEND', 20, gray, 'M', 183) +
-    line(75, 394, 639, 394, ink, 2, '6 7');
-  s += lines(75, 438, invite.lines, 29, 43, ink, 'B', 566);
+    bot(74, 939, ink, cream, 0.68) +
+    text(129, 961, '跟你的 Agent 说', 29) +
+    right(639, 960, 'COPY & SEND', 20, gray, 'M', 183) +
+    line(75, 982, 639, 982, ink, 2, '6 7');
+  s += lines(75, 1024, invite.lines, 29, 40, ink, 'B', 566);
   s +=
     '<a class="repo" href="' +
     repo +
     '" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 项目 ' +
     repo +
     '">' +
-    rect(70, 544, 576, 56, ink, 9) +
+    rect(70, 1163, 576, 55, ink, 9) +
     text(
       358,
-      578,
+      1197,
       invite.repo,
       18.5,
       cream,
@@ -667,21 +721,12 @@ function invitation(p, o) {
       'textLength="548" lengthAdjust="spacingAndGlyphs"',
     ) +
     '</a>';
-  const qr = readFileSync(file('invite/invite.svg'), 'utf8')
-    .trim()
-    .replace(
-      'width="390" height="390"',
-      'width="260" height="260" x="60" y="670" tabindex="0" role="button"',
-    )
-    .replace('role="img"', '');
-  s += rect(55, 668, 280, 280, ink, 17) + rect(49, 660, 280, 280, white, 17, ink, 4) + qr;
-  s += text(363, 714, '扫码拿口令，', 37) + text(363, 765, '发给你的 AI。', 37);
   s +=
     '<g class="start-test" role="button" tabindex="0" data-copy="" aria-label="复制口令，立马开测">' +
-    rect(363, 803, 299, 90, ink, 45) +
-    text(512, 860, '立马开测  ↗', 36, gold, 'B', 'middle', 264) +
+    rect(46, 1268, 304, 82, ink, 41) +
+    text(198, 1322, '立马开测  ↗', 36, gold, 'B', 'middle', 264) +
     '</g>';
-  s += text(512, 931, '测完把四个字母发我。', 25, ink, 'B', 'middle', 307);
+  s += text(518, 1318, '测完把四个字母发我。', 26, ink, 'B', 'middle', 307);
   const scope = o.scope || [
     o.fragment
       ? '仅基于可见对话片段，类型暂定。'
@@ -691,9 +736,9 @@ function invitation(p, o) {
     '人类使用报告  /  娱乐用途，不作心理测评。',
   ];
   s +=
-    line(47, 971, 673, 971, ink, 2, '7 6') +
-    mid(1012, scope[0], 22, ink, 'R', 642) +
-    mid(1050, scope[1], 22, ink, 'R', 642);
+    line(47, 1370, 673, 1370, ink, 2, '7 6') +
+    mid(1404, scope[0], 22, ink, 'R', 642) +
+    mid(1438, scope[1], 22, ink, 'R', 642);
   return { title: '邀请朋友', h, s };
 }
 
@@ -810,11 +855,20 @@ export function partnerCards(code) {
       const [l1, l2] = duo(code, other).split('\n');
       s += mid(602, l1, 39) + mid(658, l2, 39) + line(43, 704, 677, 704, ink, 2.4, '8 6');
       s +=
-        text(45, 785, '轮到你的 AI 招了。', 42, ink, 'B', 'start', 446) +
-        text(46, 840, '扫码复制口令，看看你是哪一型。', 25, gray, 'R', 448);
-      s += readFileSync(file('invite/invite.svg'), 'utf8')
-        .trim()
-        .replace('width="390" height="390"', 'x="540" y="737" width="130" height="130"');
+        bot(52, 751, ink, cream, 0.8) +
+        text(120, 780, '把这个地址发给你的 AI，测测你是哪一型。', 28, ink, 'B', 'start', 550) +
+        rect(42, 808, 636, 59, ink, 10) +
+        text(
+          360,
+          844,
+          invite.repo,
+          20,
+          cream,
+          'M',
+          'middle',
+          610,
+          'textLength="592" lengthAdjust="spacingAndGlyphs"',
+        );
       return (
         '<template id="duo-' +
         other +

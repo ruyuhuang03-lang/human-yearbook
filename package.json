@@ -1,6 +1,6 @@
 {
   "name": "human-yearbook",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "让 Agent 制作一份有原创配乐和九型动物动画、可存长图和 GIF 的年度报告",
   "private": true,
   "scripts": {"test": "node --test"},

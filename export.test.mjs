@@ -33,7 +33,7 @@ test('requires two local file arguments and the exact generator marker before la
   const { write, run, output } = fixture(t);
   assert.equal(run(['--help']).status, 0);
   assert.equal(run([]).status, 1);
-  for (const source of ['<html>PRIVATE</html>', html('PRIVATE').replace('0.3', '0.7')]) {
+  for (const source of ['<html>PRIVATE</html>', html('PRIVATE').replace('0.3', '0.8')]) {
     write(source);
     const r = run();
     assert.equal(r.status, 1);
