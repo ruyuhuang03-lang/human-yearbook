@@ -80,7 +80,11 @@
       const old = clock % 8;
       clock = (clock + Math.min(0.14, (now - previous) / 1000)) % 8;
       previous = now;
-      if (old < 5.53 && clock >= 5.53) state.fx('message');
+      const who = gallery.open ? actor.value : owner;
+      if (old < 5.53 && clock >= 5.53) state.fx('message', who);
+      if (window.HYscore?.cueTimes?.[who]?.some((t) => old < t && clock >= t))
+        state.fx('action', who);
+      if (types[who].hidden && old < 1.8 && clock >= 1.8) state.fx('cameo', types[who].hidden);
       if (
         Math.floor(clock * 5) !== Math.floor(old * 5) &&
         clock < 1.4 &&

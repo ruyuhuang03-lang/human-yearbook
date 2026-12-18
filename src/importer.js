@@ -71,6 +71,8 @@
     'environment_context',
     'permissions',
     'subagent_notification',
+    'codex_delegation',
+    'multi_agent_role',
     'turn_aborted',
     'app-context',
     'skill',

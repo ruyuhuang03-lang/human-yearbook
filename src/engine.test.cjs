@@ -5,7 +5,11 @@ process.env.TZ = 'Asia/Shanghai';
 require('./engine.js');
 const { analyze, codes } = globalThis.Yearbook;
 const run = (messages = [], memories = [], year = 2026) =>
-  analyze({ year, memories, messages: messages.map((m) => (typeof m === 'string' ? { text: m } : m)) });
+  analyze({
+    year,
+    memories,
+    messages: messages.map((m) => (typeof m === 'string' ? { text: m } : m)),
+  });
 
 test('nine codes, per-message counting, multilingual matching', () => {
   const inputs = {
@@ -72,8 +76,14 @@ test('no usable signal means no persona, even with matching memories', () => {
 });
 
 test('memories adjust close results but are capped, deduplicated and never substitute for behavior', () => {
-  const auto = Array(6).fill('直接做'),
-    edit = Array(6).fill('再来一版');
+  const days = (text) =>
+    Array.from({ length: 6 }, (_, i) => ({
+      text,
+      at: '2026-0' + (i + 1) + '-01',
+      session: 's' + i,
+    }));
+  const auto = days('直接做'),
+    edit = days('再来一版');
   const r = run(
     [...auto, ...edit],
     ['你看着办', '  你看着办  ', 'You decide', 'YOU decide', '', '不用问我', '直接做'],
@@ -81,17 +91,18 @@ test('memories adjust close results but are capped, deduplicated and never subst
   assert.equal(r.code, 'AUTO');
   assert.equal(r.memoryTotal, 4);
   assert.equal(r.memoryCounts.AUTO, 4);
-  assert.equal(r.scores.AUTO, 6.9);
+  assert.equal(r.evidence.AUTO.memoryDelta, 15);
+  assert.ok(Math.abs(r.scores.AUTO - run([...auto, ...edit]).scores.AUTO * 1.15) < 0.01);
   assert.equal(r.behaviorCode, null);
   assert.equal(r.memoryRelation, 'uncertain');
-  const conflict = run(
-    [...auto, ...Array(3).fill('再来一版')],
-    ['请先问我', '我确认后再操作', '经常改稿'],
-  );
+  const conflict = run([...auto, ...edit.slice(0, 3)], ['请先问我', '我确认后再操作', '经常改稿']);
   assert.equal(conflict.code, 'AUTO');
   assert.deepEqual(conflict.conflicts, ['AUTO']);
   assert.equal(conflict.memoryRelation, 'different');
-  assert.equal(conflict.scores.AUTO, 5.4);
+  assert.equal(conflict.evidence.AUTO.memoryDelta, -10);
+  assert.ok(
+    Math.abs(conflict.scores.AUTO - run([...auto, ...edit.slice(0, 3)]).scores.AUTO * 0.9) < 0.01,
+  );
   assert.equal(conflict.weak, false);
   assert.equal(run(auto, ['不用问我']).memoryRelation, 'match');
   assert.equal(run(edit).memoryRelation, 'none');
@@ -117,7 +128,11 @@ test('opposite preferences are distinguished from mere differences', () => {
 });
 
 test('summary is deterministic, does not include original text, dates or session identifiers', () => {
-  const sample = Object.freeze({ text: '谢谢 SAMPLE_ONLY', at: '2026-09-12', session: 'SESSION_ONLY' });
+  const sample = Object.freeze({
+    text: '谢谢 SAMPLE_ONLY',
+    at: '2026-09-12',
+    session: 'SESSION_ONLY',
+  });
   const one = run([sample], ['MEMORY_ONLY']);
   assert.doesNotMatch(JSON.stringify(one), /SAMPLE_ONLY|SESSION_ONLY|MEMORY_ONLY|2026-09-12/);
   assert.deepEqual(one, run([sample], ['MEMORY_ONLY']));

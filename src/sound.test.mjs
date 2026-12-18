@@ -6,10 +6,11 @@ import { runInNewContext } from 'node:vm';
 const script = (file) => readFileSync(new URL('./motion/' + file + '.js', import.meta.url), 'utf8');
 
 // Keep time and audio local to each test. No speakers, permissions or wall-clock delays.
-function player({ blocked = false, missing = false } = {}) {
+function player({ blocked = false, missing = false, owner } = {}) {
   const intervals = new Map(),
     delays = new Map(),
     bars = [],
+    notes = [],
     state = {};
   let id = 0;
   function timer(map, callback) {
@@ -44,8 +45,9 @@ function player({ blocked = false, missing = false } = {}) {
       this.state = 'suspended';
       this.onstatechange();
     }
-    createBuffer(_, n) {
-      return { getChannelData: () => new Float32Array(n) };
+    createBuffer(count, n, rate) {
+      const channels = Array.from({ length: count }, () => new Float32Array(n));
+      return { length: n, sampleRate: rate, getChannelData: (i) => channels[i] };
     }
     createGain() {
       const gain = {
@@ -66,20 +68,35 @@ function player({ blocked = false, missing = false } = {}) {
       return {
         playbackRate: {},
         connect() {},
-        start() {
+        start(t) {
+          if (owner) {
+            assert.ok(Number.isFinite(t) && t >= 0);
+            if (this.buffer) {
+              const ratio = this.playbackRate.value ?? 1;
+              assert.ok(Number.isFinite(ratio) && ratio > 0);
+              notes.push([t, this.buffer.length, ratio]);
+            } else notes.push([t, this.type, this.frequency.value]);
+          }
           voices++;
         },
         stop() {},
       };
     }
     createOscillator() {
-      return { ...this.createBufferSource(), frequency: this.createGain().gain };
+      const frequency = this.createGain().gain;
+      frequency.setValueAtTime = (v) => {
+        frequency.value = v;
+      };
+      return { ...this.createBufferSource(), frequency };
     }
     createBiquadFilter() {
       return { frequency: this.createGain().gain, Q: {}, connect() {} };
     }
   }
-  const window = Object.assign(new Events(), { AudioContext: missing ? undefined : Context });
+  const window = Object.assign(new Events(), {
+    HYowner: owner,
+    AudioContext: missing ? undefined : Context,
+  });
   const sandbox = {
     window,
     document: doc,
@@ -107,6 +124,7 @@ function player({ blocked = false, missing = false } = {}) {
     score,
     state,
     intervals,
+    notes,
     ctx,
     get voices() {
       return voices;
@@ -213,4 +231,69 @@ test('no Web Audio support leaves silent controls and a functional replay', () =
   p.state.fx('month');
   assert.equal(p.button.disabled, true);
   assert.equal(p.voices, 0);
+});
+
+test('all nine themes have independent arrangements and cues, replay on bar one and stay muted on demand', () => {
+  const actors = ['LATE', 'EDIT', 'AUTO', 'PLUS', 'CITE', 'SPEC', 'IDEA', 'LOVE', 'SAVE'];
+  const names = new Set(),
+    themes = new Set(),
+    cues = new Set();
+  for (const owner of actors) {
+    const p = player({ owner });
+    const { title, code, bars, duration, bpm, beats, cueTimes } = p.score;
+    assert.equal(code, owner);
+    assert.ok(p.button.title.includes(title));
+    names.add(title);
+    assert.ok(duration * bars > 45 && duration * bars < 80);
+    assert.ok(Math.abs(duration - (60 * beats) / bpm) < 1e-6);
+    assert.ok(cueTimes[owner].every((t) => t >= 0 && t < 8));
+    // Compare instrument samples, pitches and beat-relative positions independently of tempo.
+    function fingerprint(at) {
+      return JSON.stringify(
+        p.notes
+          .splice(0)
+          .map(([t, ...rest]) => [Number(((t - at) / duration + 1e-9).toFixed(5)), ...rest]),
+      );
+    }
+    const first = fingerprint(p.bars[0].at);
+    themes.add(first);
+    for (let bar = 1; bar <= bars; bar++) {
+      p.advance(duration);
+      assert.equal(p.bars.at(-1).index, bar % bars);
+      assert.ok(p.notes.length >= 3);
+      const events = fingerprint(p.bars.at(-1).at);
+      if (bar === bars) assert.equal(events, first);
+    }
+    for (const kind of [
+      'action',
+      'message',
+      'type',
+      'seal',
+      'page',
+      'month',
+      'pop',
+      'folder',
+      'sun',
+      'copy',
+      'cameo',
+    ]) {
+      p.ctx.currentTime += 0.12;
+      const now = p.ctx.currentTime;
+      p.state.fx(kind, kind === 'month' ? 11 : kind === 'cameo' ? 'LOVE' : owner);
+      assert.ok(p.notes.length, owner + ' ' + kind);
+      const events = fingerprint(now);
+      if (kind === 'message') cues.add(events);
+    }
+    p.doc.emit('hy-replay');
+    assert.equal(p.bars.at(-1).index, 0);
+    assert.equal(fingerprint(p.bars.at(-1).at), first);
+    p.button.onclick();
+    p.ctx.currentTime += 1;
+    p.state.fx('action', owner);
+    p.state.fx('cameo', 'LATE');
+    assert.equal(p.notes.length, 0);
+  }
+  assert.equal(names.size, actors.length);
+  assert.equal(themes.size, actors.length);
+  assert.equal(cues.size, actors.length);
 });

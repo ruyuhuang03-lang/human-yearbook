@@ -17,10 +17,9 @@
   async function canvas(node = art) {
     await document.fonts.ready;
     const img = new Image();
-    // Reuse the original night illustration for print. The other eight stages have
-    // procedural backgrounds, so paint their resting pose once at export resolution.
+    // Freeze the live stage, including the secondary prop, for all nine editions.
     let output = node;
-    if (node === art && window.HYowner !== 'LATE') {
+    if (node === art) {
       try {
         await HYstage.ready;
         const frame = document.createElement('canvas');
@@ -97,8 +96,10 @@
       for (const item of choices) {
         const on = item === choice;
         item.setAttribute('aria-pressed', String(on));
-        item.querySelector('.month-bar rect').setAttribute('fill', on ? '#ffd449' : '#b8a6ff');
-        item.querySelector('text').setAttribute('fill', on ? '#ffd449' : '#fff7e4');
+        item
+          .querySelector('[data-ink]')
+          .setAttribute('fill', on ? item.dataset.hot : item.dataset.cold);
+        item.querySelector('text').setAttribute('fill', on ? item.dataset.hot : '#fff7e4');
       }
       $('month-count').textContent = choice.dataset.caption;
       $('month-topics').textContent = choice.dataset.topics;
@@ -249,6 +250,7 @@
       .cloneNode(true);
     const defs = art.querySelector('defs').cloneNode(true);
     defs.querySelector('#night')?.remove();
+    defs.querySelector('#finale')?.remove();
     source.prepend(art.querySelector('style').cloneNode(true), defs);
     const take = $('take'),
       picture = $('duo');

@@ -56,7 +56,50 @@
       bloom(pick('#editions > g:last-child'), 260, -22);
       return;
     }
-    if (pick('.beat, .letter-copy, .months')) cue('page', 120);
+
+    // Entry choreography is clipped to the active chapter. Never bake it into a print.
+    const theme = window.HYowner;
+    const reveal = {
+      LATE: [
+        { opacity: 0, filter: 'brightness(.4)' },
+        { opacity: 1, filter: 'brightness(1)' },
+      ],
+      EDIT: [
+        { clipPath: 'polygon(0 0,100% 0,100% 1%,71% 3%,32% 0%,0 2%)' },
+        { clipPath: 'polygon(0 0,100% 0,100% 100%,71% 100%,32% 100%,0 100%)' },
+      ],
+      PLUS: [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
+      AUTO: [
+        { opacity: 0, transform: 'translate(-16px,37px) rotate(-4deg)' },
+        { opacity: 1, transform: 'translate(0,0) rotate(0deg)' },
+      ],
+      CITE: [{ clipPath: 'circle(0% at 28% 40%)' }, { clipPath: 'circle(120% at 28% 40%)' }],
+      SPEC: [{ clipPath: 'inset(48% 0)' }, { clipPath: 'inset(0)' }],
+      IDEA: [
+        { opacity: 0, transform: 'scale(.55) rotate(-13deg)' },
+        { opacity: 1, transform: 'scale(1) rotate(0deg)' },
+      ],
+      LOVE: [
+        { opacity: 0, transform: 'scale(.75)' },
+        { opacity: 1, transform: 'scale(1.06)', offset: 0.7 },
+        { transform: 'scale(1)' },
+      ],
+      SAVE: [
+        { clipPath: 'inset(0 0 97% 0)', opacity: 0.2 },
+        { clipPath: 'inset(0)', opacity: 1 },
+      ],
+    }[theme];
+    const ease =
+      theme === 'PLUS' ? 'steps(12,end)' : theme === 'SAVE' ? 'steps(20,end)' : undefined;
+    if (reveal) {
+      for (const [i, el] of many('.motion-bit,.cameo,.final-art').entries())
+        move(el, reveal, Math.min(i * 43, 700) + 90, theme === 'LATE' ? 1100 : 770, ease);
+      // These hosts have no geometry transform of their own.
+      for (const el of many(':scope>.months,:scope>.incident-body,:scope>.scene-payoff'))
+        move(el, reveal, 35, 560, ease);
+    }
+    if (pick('.cameo')) later(() => show.fx('cameo', window.HYroles[theme].hidden), 305);
+    if (pick('.beat, .letter-copy, .months,.motion-bit,.incident-body')) cue('page', 120);
     if (pick('.companion')) cue('pop', 300);
     // Chapter rule and display headline.
     const head = many(':scope > text');
@@ -159,7 +202,7 @@
   const anchors = sections.map(
     (s) =>
       s.querySelector(
-        '.underline,.months,.folder,.beat,.tape,.line-human,.companion,.letter-copy',
+        '.motion-bit,.cameo,.underline,.months,.folder,.beat,.incident-body,.tape,.line-human,.companion,.letter-copy',
       ) || s,
   );
   const observer = new IntersectionObserver(
@@ -204,7 +247,7 @@
   const nav = document.querySelector('nav');
   new MutationObserver(() => {
     const idx = Number(nav.querySelector('[aria-current]')?.dataset.jump || 0);
-    root.style.setProperty('--halo', shades[idx]);
+    root.style.setProperty('--halo', shades[idx % shades.length]);
     document.body.classList.toggle('morning', idx >= sections.length - 2);
   }).observe(nav, { attributes: true, attributeFilter: ['aria-current'], subtree: true });
 })();

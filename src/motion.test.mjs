@@ -42,7 +42,7 @@ test('the role gallery is independent of personal copy and statistics', () => {
   assert.match(html, /九型放映室/);
   assert.match(html, /data-reels/);
   assert.match(html, /data:image\/png;base64,/);
-  assert.match(html, /Human Yearbook 0\.7/);
+  assert.match(html, /Human Yearbook 2\.0/);
   assert.ok(html.length < 24 * 1024 * 1024);
   assert.doesNotThrow(() => new Function(script));
 });

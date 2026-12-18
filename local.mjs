@@ -18,7 +18,7 @@ import { history } from './src/history.mjs';
 import './src/importer.js';
 import './src/engine.js';
 
-const help = 'node local.mjs --client codex|claude|dsh --year YYYY';
+const help = 'node local.mjs --client codex|claude|dsh --year YYYY [--timezone Area/City]';
 class UserError extends Error {}
 function options(argv) {
   const args = {};
@@ -26,7 +26,7 @@ function options(argv) {
     const flag = argv[i],
       value = argv[i + 1];
     if (
-      !['--client', '--year'].includes(flag) ||
+      !['--client', '--year', '--timezone'].includes(flag) ||
       !value?.trim() ||
       value.startsWith('--') ||
       args[flag.slice(2)]
@@ -37,6 +37,13 @@ function options(argv) {
   if (!['codex', 'claude', 'dsh'].includes(args.client) || !/^[1-9]\d{3}$/.test(args.year))
     throw new UserError(help);
   args.year = Number(args.year);
+  if (args.timezone !== undefined) {
+    try {
+      args.timezone = Yearbook.canonicalZone(args.timezone);
+    } catch {
+      throw new UserError(help);
+    }
+  }
   return args;
 }
 
@@ -215,7 +222,7 @@ async function transcript(fd, zipped, client, coverage) {
 
 // Match copies across files, never collapse a genuine repeated turn within one file.
 // Suppress recurring long templates, not different questions that share an introduction.
-function corpus(coverage, year) {
+function corpus(coverage, year, timeZone) {
   const candidates = [],
     seen = new Map(),
     repeated = new Map();
@@ -232,7 +239,12 @@ function corpus(coverage, year) {
         coverage.excludedRequests++;
         continue;
       }
-      const date = Yearbook.parseDate(msg.at);
+      const text = Yearbook.ownText(msg.text);
+      if (!text) {
+        coverage.excludedContext++;
+        continue;
+      }
+      const date = Yearbook.parseDate(msg.at, timeZone);
       if (!date) {
         coverage.invalidDates++;
         continue;
@@ -242,7 +254,8 @@ function corpus(coverage, year) {
         continue;
       }
       if (msg.session && msg.at !== 'invalid') {
-        const moment = date.timed ? Date.parse(msg.at) : msg.at;
+        const moment =
+          date.timed && /([Zz]|[+-]\d\d:?\d\d)$/.test(msg.at) ? Date.parse(msg.at) : msg.at;
         const hash = key(JSON.stringify([msg.session, moment, msg.text]));
         const count = (occurrences.get(hash) || 0) + 1;
         occurrences.set(hash, count);
@@ -257,18 +270,15 @@ function corpus(coverage, year) {
         coverage.truncated = true;
         break;
       }
-      let template;
-      if (msg.session && msg.text.length >= 180) {
-        const normalized = msg.text.replace(/\d+/g, '#').replace(/\s+/g, ' ');
-        if (normalized.length >= 115) {
-          template = key(normalized);
-          if (!repeated.has(template)) repeated.set(template, { sessions: new Set(), count: 0 });
-          const t = repeated.get(template);
-          t.sessions.add(msg.session);
-          t.count++;
-        }
+      const normalized = Yearbook.templateKey(text);
+      const template = normalized ? key(normalized) : undefined;
+      if (template) {
+        if (!repeated.has(template)) repeated.set(template, { sessions: new Set(), count: 0 });
+        const t = repeated.get(template);
+        if (msg.session) t.sessions.add(msg.session);
+        t.count++;
       }
-      candidates.push({ ...msg, project: group, template });
+      candidates.push({ ...msg, text, project: group, template });
     }
   }
   function finish() {
@@ -282,9 +292,9 @@ function corpus(coverage, year) {
   return { add, finish };
 }
 
-async function localSources(client, coverage, year) {
+async function localSources(client, coverage, year, timeZone) {
   const memories = [],
-    inputs = corpus(coverage, year);
+    inputs = corpus(coverage, year, timeZone);
   let memoryBytes = 0,
     entryCount = 0,
     fileCount = 0;
@@ -437,7 +447,7 @@ async function localSources(client, coverage, year) {
   return { messages: inputs.finish(), memories };
 }
 
-async function analyze(client, year) {
+async function analyze(client, year, timeZone) {
   const coverage = {
     client,
     scope: 'current_client_local',
@@ -459,13 +469,14 @@ async function analyze(client, year) {
     duplicateTurns: 0,
     truncated: false,
     excludedRequests: 0,
+    excludedContext: 0,
     excludedTemplates: 0,
   };
-  const { messages, memories } = await localSources(client, coverage, year);
-  const report = Yearbook.analyze({ year, messages, memories });
+  const { messages, memories } = await localSources(client, coverage, year, timeZone);
+  const report = Yearbook.analyze({ year, messages, memories, timeZone });
   report.excludedYears = coverage.excludedYears;
   report.invalidDates = coverage.invalidDates;
-  const projects = history(messages, year);
+  const projects = history(messages, year, timeZone);
   const partial =
     coverage.skippedErrors ||
     coverage.skippedOversize ||
@@ -492,8 +503,8 @@ async function run(argv) {
     console.log(help);
     return;
   }
-  const { client, year } = options(argv);
-  console.log(JSON.stringify(await analyze(client, year)));
+  const { client, year, timezone } = options(argv);
+  console.log(JSON.stringify(await analyze(client, year, timezone)));
 }
 run(process.argv.slice(2)).catch((error) => {
   console.error(

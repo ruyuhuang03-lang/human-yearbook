@@ -44,6 +44,65 @@ function rows(value, key, width, min = 2, max = min) {
   return Array.from(value, (v, i) => line(v, key + '[' + i + ']', width));
 }
 
+// The renderer consumes aggregate evidence only. Recompute the winner and
+// secondary gate here, ignoring caller-supplied rankings, labels and free text.
+function evidenceModel(raw, out) {
+  const { total, days, nights, sessions, counts } = out;
+  out.method = 'evidence-v2';
+  out.timeZone = Yearbook.canonicalZone(line(raw.timeZone, 'stats.timeZone', 95));
+  out.timedDays = integer(raw.timedDays, 'stats.timedDays', 0, days);
+  out.nightDays = integer(raw.nightDays, 'stats.nightDays', 0, Math.min(out.timedDays, nights));
+  const population = (source, active) => {
+    const p = record(source, '统计范围');
+    if (p.days !== active) throw new RangeError('统计范围与活跃天数不符');
+    return {
+      days: active,
+      months: integer(p.months, '活跃月份', 0, Math.min(active, 12)),
+      sessions: integer(p.sessions, '会话数', 0, sessions ?? total),
+      projects: integer(p.projects, '项目组数', 0, total),
+      units: integer(p.units, '上下文数', active, total),
+    };
+  };
+  const all = population(raw.population, days),
+    clock = population(raw.timedPopulation, out.timedDays);
+  if (
+    Object.keys(clock).some((k) => clock[k] > all[k]) ||
+    all.months !== out.months?.filter((m) => m.turns > 0).length ||
+    all.sessions !== sessions
+  )
+    throw new RangeError('活跃范围与月度或会话统计不符');
+  out.population = all;
+  out.timedPopulation = clock;
+  const inputs = record(raw.evidence, 'stats.evidence');
+  out.evidence = {};
+  for (const c of codes) {
+    const v = record(inputs[c], 'stats.evidence.' + c);
+    const scope = c === 'LATE' ? clock : all;
+    const e = {};
+    for (const k of ['units', 'days', 'months', 'sessions', 'projects'])
+      e[k] = integer(v[k], 'evidence.' + k, 0, Math.min(scope[k], counts[c]));
+    if (
+      e.days > e.units ||
+      e.months > e.days ||
+      (c === 'LATE' && (e.days !== out.nightDays || e.units !== e.days))
+    )
+      throw new RangeError('特征的日期、月份或单位数有误');
+    e.counter = integer(v.counter, '反向线索', 0, all.units);
+    e.independent = integer(v.independent, '独立线索', 0, e.units);
+    e.annotated = integer(v.annotated, '标注条数', 0, counts[c]);
+    e.memoryDelta = integer(v.memoryDelta, '记忆修正', -15, 15);
+    if (e.memoryDelta % 5 !== 0) throw new RangeError('记忆修正以 5 为单位');
+    e.score = Yearbook.scoreFor(c, e, scope, days);
+    if (e.score !== v.score) throw new RangeError('特征分数与统计范围不符');
+    out.evidence[c] = e;
+  }
+  const result = Yearbook.pick(out.evidence, total);
+  if (result.code !== out.code || result.hiddenCode !== (raw.hiddenCode ?? null))
+    throw new RangeError('人格代码与统计证据不符，请原样使用聚合结果');
+  out.weak = out.weak || result.weak;
+  if (result.hiddenCode) out.hiddenCode = result.hiddenCode;
+}
+
 function statistics(raw, code) {
   if (!raw || raw.coverage?.status === 'fallback' || raw.total === undefined) return null;
   const total = integer(raw.total, 'stats.total');
@@ -83,8 +142,10 @@ function statistics(raw, code) {
     if (!Array.isArray(raw.months) || raw.months.length !== 12)
       throw new TypeError('stats.months 需要 12 个月');
     const months = Array.from(raw.months, (v) => integer(v, 'stats.months', 0, total));
-    if (months.reduce((a, b) => a + b, 0) !== total)
-      throw new RangeError('月份之和需等于 stats.total');
+    const undated =
+      raw.method === 'evidence-v2' ? integer(raw.undated, 'stats.undated', 0, total) : 0;
+    if (months.reduce((a, b) => a + b, 0) + undated !== total)
+      throw new RangeError('月份和无日期发言之和需等于 stats.total');
     const calendar = raw.projects?.calendar;
     out.months = months.map((turns, i) => {
       const data =
@@ -92,6 +153,7 @@ function statistics(raw, code) {
       return { turns, topics: terms(data, turns) };
     });
   }
+  if (raw.method === 'evidence-v2') evidenceModel(raw, out);
   if (raw.projects?.count && Array.isArray(raw.projects.highlights)) {
     const projects = raw.projects;
     const count = integer(projects.count, 'projects.count', 1, total);
@@ -166,9 +228,20 @@ function scene(value) {
 export function normalize(input) {
   record(input, '年报输入');
   const raw = input.stats == null ? null : record(input.stats, 'stats');
-  const code = input.code ?? raw?.code;
+  if (raw?.code === null) throw new RangeError('无判型证据，请用可核实的对话片段或待认领短卡');
+  const code = raw?.coverage?.status === 'fallback' ? input.code : (raw?.code ?? input.code);
   if (!codes.includes(code)) throw new TypeError('code 需要有效类型 ' + codes.join(' / '));
   const stats = statistics(raw, code);
+  if (stats && input.code !== undefined && code !== input.code)
+    throw new RangeError('code 与 stats.code 冲突，请沿用统计结果');
+  if (stats && !stats.counts[code]) throw new RangeError('主人格需要对应行为线索');
+  if (raw?.method === 'evidence-v2' && (!stats || !raw.code))
+    throw new RangeError('请传入有效统计结果');
+  if (
+    (input.hiddenCode != null && input.hiddenCode !== stats?.hiddenCode) ||
+    (raw?.hiddenCode != null && raw.hiddenCode !== stats?.hiddenCode)
+  )
+    throw new RangeError('隐藏人格需要独立证据');
   const year = yearOf(input.year ?? raw?.year ?? new Date().getFullYear());
   if (stats && raw.year !== undefined && year !== yearOf(raw.year))
     throw new RangeError('year 和 stats.year 应一致');
@@ -184,6 +257,12 @@ export function normalize(input) {
     ),
     stats,
   };
+  if (stats?.method === 'evidence-v2') {
+    if (stats.total < 8 || stats.months.filter((m) => m.turns > 0).length < 2) out.fragment = true;
+    if (stats.hiddenCode) out.hiddenCode = stats.hiddenCode;
+    if (input.nightDays !== undefined && input.nightDays !== stats.nightDays)
+      throw new RangeError('nightDays 与统计不符');
+  }
   const nightDays = input.nightDays ?? (code === 'LATE' ? raw?.nightDays : undefined);
   if (stats && nightDays !== undefined)
     out.nightDays = integer(nightDays, 'nightDays', 0, Math.min(stats.days, stats.nights));

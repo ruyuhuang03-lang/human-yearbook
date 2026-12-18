@@ -1,4 +1,4 @@
 interface:
   display_name: "人类使用报告"
-  short_description: "让 AI 搭档写一份带配乐和动画的年度吐槽特刊，能存长图、角色 GIF 和双人合照"
+  short_description: "让 AI 搭档写一份九种风格的有声动画年报，发现隐藏人格，能存长图、角色 GIF 和双人合照"
   default_prompt: "用 $human-yearbook 给我写一份今年的人类使用报告，嘴损一点，发我做好的有声动画 HTML、长图和角色 GIF。"
