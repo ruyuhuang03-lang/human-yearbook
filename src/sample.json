@@ -1,0 +1,364 @@
+{
+  "messages": [
+    {
+      "text": "给家里三只猫排个值日表。",
+      "at": "2026-01-08T19:03:00+08:00",
+      "session": "sample-01",
+      "project": "fiction-home"
+    },
+    {
+      "text": "再来一版，给橘猫留个监督岗。",
+      "at": "2026-01-08T19:08:00+08:00",
+      "session": "sample-01",
+      "project": "fiction-home"
+    },
+    {
+      "text": "改回第一版，橘猫拒绝上班。",
+      "at": "2026-01-08T19:13:00+08:00",
+      "session": "sample-01",
+      "project": "fiction-home"
+    },
+    {
+      "text": "我有个想法，做一份冰箱住户名册。",
+      "at": "2026-02-02T13:06:00+08:00",
+      "session": "sample-02",
+      "project": "fiction-food"
+    },
+    {
+      "text": "重写一下，酸奶是短租客。",
+      "at": "2026-02-02T13:11:00+08:00",
+      "session": "sample-02",
+      "project": "fiction-food"
+    },
+    {
+      "text": "再来一版，要有居委会的语气。",
+      "at": "2026-02-02T13:16:00+08:00",
+      "session": "sample-02",
+      "project": "fiction-food"
+    },
+    {
+      "text": "顺便加个退租日期。",
+      "at": "2026-02-02T13:21:00+08:00",
+      "session": "sample-02",
+      "project": "fiction-food"
+    },
+    {
+      "text": "帮我给新买的绿植起名。",
+      "at": "2026-03-04T20:09:00+08:00",
+      "session": "sample-03",
+      "project": "fiction-home"
+    },
+    {
+      "text": "换个说法，像是武林高手。",
+      "at": "2026-03-04T20:14:00+08:00",
+      "session": "sample-03",
+      "project": "fiction-home"
+    },
+    {
+      "text": "再来一版，名字别超过三个字。",
+      "at": "2026-03-04T20:19:00+08:00",
+      "session": "sample-03",
+      "project": "fiction-home"
+    },
+    {
+      "text": "还是第一版吧。",
+      "at": "2026-03-04T20:24:00+08:00",
+      "session": "sample-03",
+      "project": "fiction-home"
+    },
+    {
+      "text": "把这首春游小诗润色一下。",
+      "at": "2026-03-23T00:12:00+08:00",
+      "session": "sample-04",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "再来一版，押韵。",
+      "at": "2026-03-23T00:17:00+08:00",
+      "session": "sample-04",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "改回最开始的结尾，不押了。",
+      "at": "2026-03-23T00:22:00+08:00",
+      "session": "sample-04",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "假如电梯需要年度述职，它会说什么？",
+      "at": "2026-04-15T16:15:00+08:00",
+      "session": "sample-05",
+      "project": "fiction-home"
+    },
+    {
+      "text": "再改一下，少一点官腔。",
+      "at": "2026-04-15T16:20:00+08:00",
+      "session": "sample-05",
+      "project": "fiction-home"
+    },
+    {
+      "text": "重写开头，让它先介绍自己的楼层。",
+      "at": "2026-04-15T16:25:00+08:00",
+      "session": "sample-05",
+      "project": "fiction-home"
+    },
+    {
+      "text": "谢谢，先这样。",
+      "at": "2026-04-15T16:30:00+08:00",
+      "session": "sample-05",
+      "project": "fiction-home"
+    },
+    {
+      "text": "做一张周末睡懒觉许可证。",
+      "at": "2026-05-10T10:18:00+08:00",
+      "session": "sample-06",
+      "project": "fiction-home"
+    },
+    {
+      "text": "再来一版，落款写自然醒协会。",
+      "at": "2026-05-10T10:23:00+08:00",
+      "session": "sample-06",
+      "project": "fiction-home"
+    },
+    {
+      "text": "顺便加上一栏有效期。",
+      "at": "2026-05-10T10:28:00+08:00",
+      "session": "sample-06",
+      "project": "fiction-home"
+    },
+    {
+      "text": "帮我写一封给空调的感谢信。",
+      "at": "2026-06-08T11:21:00+08:00",
+      "session": "sample-07",
+      "project": "fiction-home"
+    },
+    {
+      "text": "再来一版，去掉第二段。",
+      "at": "2026-06-08T11:26:00+08:00",
+      "session": "sample-07",
+      "project": "fiction-home"
+    },
+    {
+      "text": "不对，改回上一版。",
+      "at": "2026-06-08T11:31:00+08:00",
+      "session": "sample-07",
+      "project": "fiction-home"
+    },
+    {
+      "text": "请记住我偏好短句。",
+      "at": "2026-06-08T11:36:00+08:00",
+      "session": "sample-07",
+      "project": "fiction-home"
+    },
+    {
+      "text": "想几个露营小队的口号。",
+      "at": "2026-06-29T21:24:00+08:00",
+      "session": "sample-08",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "重写，要能一口气喊完。",
+      "at": "2026-06-29T21:29:00+08:00",
+      "session": "sample-08",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "再来一版，音量小一点，隔壁帐篷睡了。",
+      "at": "2026-06-29T21:34:00+08:00",
+      "session": "sample-08",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "写一条西瓜摊广告。",
+      "at": "2026-07-11T15:27:00+08:00",
+      "session": "sample-09",
+      "project": "fiction-food"
+    },
+    {
+      "text": "再来一版，像悬疑片预告。",
+      "at": "2026-07-11T15:32:00+08:00",
+      "session": "sample-09",
+      "project": "fiction-food"
+    },
+    {
+      "text": "改回第一版，悬疑片卖不动瓜。",
+      "at": "2026-07-11T15:37:00+08:00",
+      "session": "sample-09",
+      "project": "fiction-food"
+    },
+    {
+      "text": "帮我起草一份奶茶联合采购计划。",
+      "at": "2026-08-18T14:30:00+08:00",
+      "session": "sample-10",
+      "project": "fiction-food"
+    },
+    {
+      "text": "必须包含预算、甜度和冰量。",
+      "at": "2026-08-18T14:35:00+08:00",
+      "session": "sample-10",
+      "project": "fiction-food"
+    },
+    {
+      "text": "再改一下，别显得我们很闲。",
+      "at": "2026-08-18T14:40:00+08:00",
+      "session": "sample-10",
+      "project": "fiction-food"
+    },
+    {
+      "text": "顺便加一张统计表。",
+      "at": "2026-08-18T14:45:00+08:00",
+      "session": "sample-10",
+      "project": "fiction-food"
+    },
+    {
+      "text": "再来一版，控制在一页内。",
+      "at": "2026-08-18T14:50:00+08:00",
+      "session": "sample-10",
+      "project": "fiction-food"
+    },
+    {
+      "text": "给秋天写一则招领启事。",
+      "at": "2026-09-03T01:01:00+08:00",
+      "session": "sample-11",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "重写一下，寻找被风吹走的周末。",
+      "at": "2026-09-03T01:06:00+08:00",
+      "session": "sample-11",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "再来一版，落款就写星期一。",
+      "at": "2026-09-03T01:11:00+08:00",
+      "session": "sample-11",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "我有个想法，给书桌办一场大扫除颁奖礼。",
+      "at": "2026-09-17T23:04:00+08:00",
+      "session": "sample-12",
+      "project": "fiction-home"
+    },
+    {
+      "text": "顺便加一个最佳失踪奖。",
+      "at": "2026-09-17T23:09:00+08:00",
+      "session": "sample-12",
+      "project": "fiction-home"
+    },
+    {
+      "text": "改回之前那个奖名。",
+      "at": "2026-09-17T23:14:00+08:00",
+      "session": "sample-12",
+      "project": "fiction-home"
+    },
+    {
+      "text": "去公园捡落叶要带什么？",
+      "at": "2026-10-06T17:07:00+08:00",
+      "session": "sample-13",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "帮我查一下来源，哪种树的叶片会变红？",
+      "at": "2026-10-06T17:12:00+08:00",
+      "session": "sample-13",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "再来一版，给小朋友也能看懂的。",
+      "at": "2026-10-06T17:17:00+08:00",
+      "session": "sample-13",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "太好了，谢谢！",
+      "at": "2026-10-06T17:22:00+08:00",
+      "session": "sample-13",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "给冬天的第一杯热可可写品鉴词。",
+      "at": "2026-11-12T10:10:00+08:00",
+      "session": "sample-14",
+      "project": "fiction-food"
+    },
+    {
+      "text": "再改一下，写得更像人话。",
+      "at": "2026-11-12T10:15:00+08:00",
+      "session": "sample-14",
+      "project": "fiction-food"
+    },
+    {
+      "text": "再来一版，把人话改回去。",
+      "at": "2026-11-12T10:20:00+08:00",
+      "session": "sample-14",
+      "project": "fiction-food"
+    },
+    {
+      "text": "帮我给明天的闹钟写一句鼓励。",
+      "at": "2026-11-25T12:13:00+08:00",
+      "session": "sample-15",
+      "project": "fiction-home"
+    },
+    {
+      "text": "再来一版，鼓励的是闹钟。",
+      "at": "2026-11-25T12:18:00+08:00",
+      "session": "sample-15",
+      "project": "fiction-home"
+    },
+    {
+      "text": "撤回，感觉闹钟已经够努力了。",
+      "at": "2026-11-25T12:23:00+08:00",
+      "session": "sample-15",
+      "project": "fiction-home"
+    },
+    {
+      "text": "我想做个年终总结。",
+      "at": "2026-12-05T14:16:00+08:00",
+      "session": "sample-16",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "按月份输出，每月一条。",
+      "at": "2026-12-05T14:21:00+08:00",
+      "session": "sample-16",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "顺便加一项今年的代表作。",
+      "at": "2026-12-05T14:26:00+08:00",
+      "session": "sample-16",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "再来一版，年终总结得有点笑点。",
+      "at": "2026-12-05T14:31:00+08:00",
+      "session": "sample-16",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "改回第一版吧，第一版最像我。",
+      "at": "2026-12-05T14:36:00+08:00",
+      "session": "sample-16",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "这次真是最后一版。",
+      "at": "2026-12-16T01:19:00+08:00",
+      "session": "sample-17",
+      "project": "fiction-writing"
+    },
+    {
+      "text": "再来一版。",
+      "at": "2026-12-16T01:24:00+08:00",
+      "session": "sample-17",
+      "project": "fiction-writing"
+    }
+  ],
+  "memories": [
+    "喜欢短句，最好一次定稿。",
+    "默认直接做，不用问我。",
+    "能自己决定的就自行决定。",
+    "文案要像人说的话。"
+  ]
+}

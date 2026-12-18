@@ -1,0 +1,13 @@
+.DS_Store
+.local-test-*
+node_modules/
+private/
+*.jsonl
+*.jsonl.zst
+*.jsonl.zstd
+*.html
+yearbook-*.png
+demo.png
+demo.gif
+*人类使用报告*.png
+*双人合照*.png
