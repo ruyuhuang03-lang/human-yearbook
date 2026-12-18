@@ -402,3 +402,30 @@ test('year, distinct final requests and zone spelling survive corpus cleanup', (
   assert.equal(r.coverage.duplicateTurns, 1);
   assert.equal(r.coverage.excludedTemplates, 0);
 });
+
+test('timezone override covers year filters, project calendar and late-day gate, excluding quote and template noise', (t) => {
+  const { write, report, run } = fixture(t, true);
+  const rows = [
+    header('PRIVATE_TIME', 'PRIVATE_PROJECT'),
+    event('继续', '2025-12-31T16:35:00Z'),
+    event('继续', '2026-01-01T16:35:00Z'),
+    event('> 谢谢'),
+    event('```\n再来一版\n```'),
+    event('EDIT 九命改稿猫，PLUS 顺便八爪鱼'),
+    event('<codex_delegation>直接做</codex_delegation>'),
+  ];
+  write('home/.codex/sessions/year.jsonl', rows);
+  const utc = report('codex', '--timezone', 'UTC');
+  const local = report('codex', '--timezone', 'Asia/Shanghai');
+  assert.equal(utc.total, 1);
+  assert.equal(utc.code, null);
+  assert.equal(local.total, 2);
+  assert.equal(local.code, 'LATE');
+  assert.equal(local.weak, true);
+  assert.equal(local.coverage.excludedContext, 3);
+  assert.equal(local.projects.calendar[0].turns, 2);
+  assert.equal(utc.projects.calendar[0].turns, 1);
+  const error = run('--client', 'codex', '--year', '2026', '--timezone', 'PRIVATE_FAILURE');
+  assert.equal(error.status, 1);
+  assert.doesNotMatch(error.stderr, /PRIVATE_FAILURE/);
+});

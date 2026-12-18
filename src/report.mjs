@@ -1,3 +1,4 @@
+import { editions } from './editions.mjs';
 import { readFileSync } from 'node:fs';
 import { normalize } from './input.mjs';
 import { art, chapters, esc, invite, partnerCards } from './story.mjs';
@@ -52,10 +53,21 @@ function cabinet(code) {
 export function buildReport(input) {
   const o = normalize(input);
   const pages = chapters(o);
+  const theme = editions[o.code];
   const roles = Object.fromEntries(
     people.codes.map((code) => {
       const { name, color, num, quote } = people.profile(code);
-      return [code, { code, name, color, num, quote: quote.split('\n') }];
+      return [
+        code,
+        {
+          code,
+          name,
+          color,
+          num,
+          ...(code === o.code && o.hiddenCode ? { hidden: o.hiddenCode } : {}),
+          quote: quote.split('\n'),
+        },
+      ];
     }),
   );
   const scripts = [
@@ -97,10 +109,10 @@ export function buildReport(input) {
     .replaceAll('--', '—');
   return [
     '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
-    '<meta name="generator" content="Human Yearbook 0.7">',
+    '<meta name="generator" content="Human Yearbook 2.0">',
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;font-src data:;base-uri 'none';form-action 'none'\">",
-    '<meta name="theme-color" content="#14122d">',
+    '<meta name="theme-color" content="' + theme.dark + '">',
     '<title>' +
       o.year +
       ' 人类使用报告 · ' +
@@ -109,8 +121,20 @@ export function buildReport(input) {
       name +
       (o.fragment ? ' · 片段版' : '') +
       '</title>',
-    '<style>' + read('reader.css') + read('motion/show.css') + '</style>',
-    '<!--' + credits + '--></head><body>',
+    '<style>' +
+      read('reader.css') +
+      read('motion/show.css') +
+      read('motion/edition.css') +
+      '</style>',
+    '<!--' +
+      credits +
+      '--></head><body data-theme="' +
+      o.code +
+      '" style="--base:' +
+      theme.dark +
+      ';--gold:' +
+      theme.accent +
+      '">',
     '<div id="horizon" aria-hidden="true"></div>',
     '<div id="progress"  aria-hidden="true"></div>',
     '<header><div class="brand">' +
@@ -118,6 +142,8 @@ export function buildReport(input) {
       'HUMAN<br>YEARBOOK</div><small>' +
       o.year +
       (o.fragment ? ' 对话片段' : ' 人类使用报告') +
+      '</small><small class="track">♫ ' +
+      theme.track +
       '</small><nav aria-label="年报目录">' +
       nav +
       '</nav></header>',

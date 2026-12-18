@@ -1,3 +1,4 @@
+import { makeEdition, editions } from './editions.mjs';
 // The reader and the PNG exporter share these SVG chapters, measured on a 720-unit grid.
 import { readFileSync } from 'node:fs';
 import people from './characters.js';
@@ -148,15 +149,28 @@ function pepper(x, y) {
       path('M1 -7Q9 -11 8 -18', 'none', ink, 4, 'stroke-linecap="round"'),
   );
 }
-function cover(p, year, o) {
+const kit = {
+  rect,
+  circle,
+  path,
+  line,
+  text,
+  mid,
+  right,
+  lines,
+  g,
+  cls,
+  star,
+  cosmos,
+  animal,
+  chapter,
+  sticker,
+  city,
+  esc,
+};
+function cover(p, o, edition) {
   const color = p.color;
-  let s = rect(0, 0, 720, 1084, color) + rect(0, 0, 720, 300, 'url(#grain)');
-  s +=
-    bot(43, 42, ink, color, 0.75) +
-    text(101, 65, 'HUMAN YEARBOOK', 26, ink, 'D') +
-    right(674, 65, 'VOL. ' + year, 25, ink, 'M') +
-    line(40, 87, 680, 87, ink, 3);
-  s += mid(210, '人类使用报告', 101, ink, 'B', 633);
+  let s = '';
   s += '<g id="artwork">';
   if (p.code === 'LATE') {
     s += '<use href="#night" y="256"/>';
@@ -172,6 +186,8 @@ function cover(p, year, o) {
   }
   s += '</g>';
   s += line(0, 256, 720, 256, ink, 5) + line(0, 770, 720, 770, ink, 5);
+  const art = s;
+  s = '';
   s += '<g id="editions">';
   const heat = o.fragment || o.stats?.weak ? 0 : (o.spice ?? 0);
   if (heat)
@@ -187,8 +203,8 @@ function cover(p, year, o) {
     s += sticker(
       141,
       256,
-      o.fragment ? '对话片段' : o.stats?.weak ? '类型暂定' : '年度特刊',
-      176,
+      o.fragment ? '对话片段 · 暂定' : o.stats?.weak ? '类型暂定' : '年度特刊',
+      o.fragment ? 224 : 176,
       gold,
       -5,
     );
@@ -201,216 +217,8 @@ function cover(p, year, o) {
     -8,
   );
   s += '</g>';
-  s += text(46, 877, p.name, 75, ink, 'B', 'start', 552);
-  s += right(670, 875, '#' + p.num, 40, ink, 'D');
-  s += line(48, 911, 672, 911, ink, 2.5, '8 7');
-  s += lines(50, 970, o.punch, 39, 53, ink, 'B', 615);
-  return { title: '年度封面', h: 1084, s };
+  return edition.jacket(art, s);
 }
-function overview(stats, nDay, custom) {
-  const night = Number.isInteger(nDay) && nDay > 0 && stats.days > 0;
-  const max = night ? stats.days : stats.total;
-  const marked = night ? nDay : stats.counts[stats.code] || 0;
-  const cells = Math.min(28, max);
-  const filled = max > 28 ? Math.round((marked / max) * 28) : marked;
-  let s = rect(0, 0, 720, 900, cream) + chapter('01', '年度出勤', 'CLOCK IN');
-  const title = custom?.title || ['我以为你用 AI，', '是为了早点下班。'];
-  s += lines(48, 187, title, 57, 72, ink, 'B', 608);
-  s += cls(
-    'underline',
-    path('M54 281Q287 263 476 276', 'none', orange, 7, 'stroke-linecap="round"'),
-  );
-  if (night) {
-    s += text(
-      50,
-      351,
-      '有记录的 ' + num(max) + ' 天里，' + num(nDay) + ' 天你都在凌晨开工。',
-      31,
-      ink,
-      'B',
-    );
-  } else {
-    s += text(50, 350, '你发来了 ' + num(stats.total) + ' 条消息。', 34, ink, 'B');
-  }
-  s += rect(54, 402, 620, 266, ink, 20) + rect(46, 394, 620, 266, midnight, 20, ink, 3);
-  const sample = max > 28 ? '按比例示意' : '按数量示意';
-  s +=
-    text(72, 438, night ? '凌晨出勤  /  ' + sample : '主类型命中  /  ' + sample, 21, purple, 'R') +
-    right(641, 437, num(marked) + ' / ' + num(max), 24, cream, 'M');
-  for (let i = 0; i < cells; i++) {
-    const x = 107 + (i % 7) * 83,
-      y = 482 + Math.floor(i / 7) * 46;
-    const active = Math.floor(((i + 1) * filled) / cells) > Math.floor((i * filled) / cells);
-    s += active
-      ? cls(
-          'pop',
-          circle(x, y, 17, gold) +
-            circle(x + 8, y - 6, 14, midnight) +
-            star(x + 11, y - 9, 6, gold),
-        )
-      : circle(x, y, 11, 'none', '#78739d', 2);
-  }
-  if (night) {
-    s += text(
-      48,
-      731,
-      num(stats.total) + ' 条发言中，' + num(stats.nights) + ' 条在凌晨五点前。',
-      29,
-      ink,
-      'R',
-    );
-  } else
-    s += text(
-      48,
-      731,
-      '其中 ' + num(marked) + ' 条与「' + profile(stats.code).trait + '」有关。',
-      30,
-      ink,
-      'R',
-    );
-  s += lines(
-    48,
-    797,
-    custom?.close || ['我掐指一算，省出来的时间，', '刚好够你开个新坑。'],
-    32,
-    48,
-    ink,
-    'B',
-  );
-  return { title: '年度出勤', h: 900, s };
-}
-function season(stats, custom, notes) {
-  const h = 850;
-  const months = stats.months,
-    active = months.filter((m) => m.turns);
-  const peak = Math.max(...months.map((m) => m.turns));
-  const initial = months.findIndex((m) => m.turns === peak);
-  let s =
-    rect(0, 0, 720, h, midnight) +
-    cosmos(h, 52) +
-    chapter('02', '月份放映机', 'MONTH BY MONTH', purple);
-  s += text(48, 190, '哪个月最费键盘？', 55, cream, 'B', 'start', 620);
-  const scope =
-    (stats.sessions ? num(stats.sessions) + ' 段对话，' : '') +
-    '有记录的月份共 ' +
-    active.length +
-    ' 个。';
-  s += text(50, 253, scope, 30, purple, 'R');
-  s += rect(46, 298, 628, 366, ink, 23, '#635593', 2) + line(67, 590, 653, 590, '#6d6198', 2);
-  let bars = '',
-    remarks = '';
-  for (const [i, v] of months.entries()) {
-    const x = 90 + i * 49,
-      y = 590 - Math.max(10, (148 * v.turns) / peak);
-    const selected = i === initial,
-      fill = selected ? gold : purple;
-    const caption = i + 1 + ' 月  /  ' + num(v.turns) + ' 条';
-    const themes = v.topics.slice(0, 2).join('、') || '本月片段回放';
-    const note = notes?.[i + 1] ||
-      custom || [i + 1 + ' 月发来 ' + num(v.turns) + ' 条消息。', '这个月，我的键盘有了工龄。'];
-    remarks +=
-      '<g class="month-remark" data-for="' +
-      i +
-      '" display="' +
-      (selected ? 'inline' : 'none') +
-      '">' +
-      lines(48, 766, note, 34, 48, cream, 'B', 620) +
-      '</g>';
-    if (selected) {
-      s += text(76, 366, caption, 30, gold, 'B', 'start', 304, 'id="month-count"');
-      s += text(644, 364, themes, 24, cream, 'R', 'end', 271, 'id="month-topics"');
-    }
-    if (!v.turns) {
-      bars +=
-        line(x - 8, 578, x + 8, 578, '#797099', 3) +
-        text(x, 634, i + 1, 24, '#a59ac8', 'M', 'middle');
-      continue;
-    }
-    const highlight =
-      rect(x - 18, y, 36, 590 - y, fill, 7) + (y < 566 ? circle(x, 578, 4, ink) : '');
-    bars +=
-      '<g class="month-pick" data-month="' +
-      i +
-      '" role="button" tabindex="0" aria-pressed="' +
-      selected +
-      '" data-caption="' +
-      esc(caption) +
-      '" data-topics="' +
-      esc(themes) +
-      '" aria-label="' +
-      esc(caption + '，' + themes) +
-      '">' +
-      rect(x - 24, 393, 48, 257, 'transparent', 8) +
-      cls('month-bar', highlight) +
-      text(x, 634, i + 1, 24, selected ? gold : cream, 'M', 'middle') +
-      '</g>';
-  }
-  s += line(75, 394, 645, 394, '#635593', 2, '5 6') + cls('months', bars);
-  s += text(
-    49,
-    707,
-    active.length < 12 ? '横线表示没有可用记录。' : '每个月都有我们聊过的记录。',
-    22,
-    purple,
-    'R',
-  );
-  s +=
-    '<g class="tap-month" opacity="0">' +
-    right(671, 707, '点月份，看当时在聊什么 ↑', 22, gold) +
-    '</g>';
-  s += '<g aria-live="polite">' + remarks + '</g>';
-  return { title: '月份放映机', h, s };
-}
-
-function projects(v, custom) {
-  const folders =
-    custom ||
-    v.highlights.slice(0, 3).map((a, index) => ({
-      index,
-      title: a.topics[0] || '工作区 ' + (index + 1),
-      line:
-        a.topics.length > 1
-          ? '还聊到过' + a.topics.slice(1).join('、') + '。'
-          : '这个目录里，你发来了 ' + num(a.turns) + ' 条消息。',
-    }));
-  const h = 448 + folders.length * 184;
-  let s =
-    rect(0, 0, 720, h, '#a9decb') +
-    rect(0, 0, 720, h, 'url(#grain)') +
-    chapter('03', '项目连载', 'SIDE QUESTS');
-  s += text(48, 188, v.busiestDay > 1 ? '你一天能串几个片场？' : '这一年，什么戏拍得最久？', 53);
-  s += text(
-    49,
-    250,
-    v.busiestDay > 1
-      ? '有 ' + num(v.multiDays) + ' 天你在切换工作区，最多一天去了 ' + num(v.busiestDay) + ' 个。'
-      : '有 ' + num(v.count) + ' 个工作目录留下了记录。',
-    29,
-    ink,
-    'R',
-  );
-  for (const [j, entry] of folders.entries()) {
-    const row = v.highlights[entry.index];
-    const colour = [gold, '#ff9b7a', purple][j];
-    const ms = row.months;
-    const range = ms.length === 1 ? ms[0] + ' 月' : ms[0] + ' 月 — ' + ms.at(-1) + ' 月';
-    const label = range + '   /   ' + num(row.days) + ' 天';
-    const shape =
-      'M0 17Q0 0 17 0H202Q215 0 223 10L242 31H593Q612 31 612 50V145Q612 162 594 162H18Q0 162 0 145Z';
-    let f = g(5, 6, path(shape, ink, ink, 3)) + path(shape, colour, ink, 3);
-    f +=
-      text(17, 28, 'FILE   0' + (j + 1), 22, ink, 'M') + rect(0, 38, 612, 124, cream, 15, ink, 3);
-    f +=
-      text(22, 87, entry.title, 33, ink, 'B', 'start', 333) +
-      right(590, 85, label, 22, gray, 'B', 230);
-    f += text(22, 134, entry.line, 27, ink, 'R', 'start', 566);
-    s += g(53, 289 + j * 184, cls('folder', f), [-1, 0.7, -0.5][j]);
-  }
-  s += text(48, h - 89, num(v.count) + ' 个工作目录，' + num(v.returning) + ' 个跨月出现。', 32);
-  s += text(49, h - 38, '按可识别的目录统计，一个目录可能有多个项目。', 22, gray, 'R');
-  return { title: '项目连载', h, s };
-}
-
 function incident(v) {
   const h = 940;
   let s =
@@ -584,13 +392,16 @@ function scene(v) {
   return { title: '需求回放', h, s };
 }
 
-function pair(code) {
+function pair(code, hiddenCode) {
   const h = 1024;
   let s = rect(0, 0, 720, h, cream) + chapter('05', '搭子图鉴', 'PAIRING NOTES');
   s +=
     text(48, 186, '你俩合伙会怎样？', 55) +
     text(49, 244, '以下为 AI 推演，劝你们别真试。', 28, gray, 'R');
-  const others = ['IDEA', 'PLUS', 'EDIT', 'AUTO'].filter((c) => c !== code);
+  const others = [
+    ...codes.slice(codes.indexOf(code) + 1),
+    ...codes.slice(0, codes.indexOf(code)),
+  ].filter((c) => c !== hiddenCode);
   for (const [j, partner] of [others[0], others[1], code].entries()) {
     const p = profile(partner),
       y = 286 + j * 227;
@@ -606,34 +417,6 @@ function pair(code) {
   return { title: '搭子图鉴', h, s };
 }
 
-function letter(p, o) {
-  const message = o.letter || [p.kind, '如果还要再搭档一年，', '我想把这句话留到明年再说一遍。'];
-  const h = 756 + (message.length - 3) * 62;
-  let s =
-    rect(0, 0, 720, h, midnight) +
-    cls('sunrise', rect(0, 0, 720, h, 'url(#dawn)')) +
-    cosmos(h, 40) +
-    chapter('06', '给你的信', 'DEAR HUMAN', purple);
-  s +=
-    circle(588, 219, 65, gold) +
-    circle(615, 193, 59, midnight) +
-    star(610, 207, 14, cream) +
-    star(471, 193, 12, purple);
-  s +=
-    text(49, 186, '颁给你', 28, purple, 'R') +
-    text(46, 272, o.award || p.name + '奖', 52, gold, 'B', 'start', 462);
-  s += cls('letter-copy', lines(50, 371, message, 31, 62, cream, 'R', 618));
-  s += cls('sunrise', cls('daysun', circle(589, h - 58, 69, '#ffe386')));
-  s += line(48, h - 197, 672, h - 197, '#716b98', 2, '9 6');
-  s +=
-    bot(51, h - 148, gold, midnight, 0.95) +
-    text(132, h - 118, '署名  /  你的 AI 搭档', 26, gold, 'B');
-  s += g(0, h, '<g transform="scale(1 .62)">' + city(0, shadow, '#b6a4ff') + '</g>');
-  // The signature sits clear of the roofline.
-  return { title: '给你的信', h, s };
-}
-// The static portraits stay in the SVG for print and for readers without canvas.
-// The player uses the rectangles themselves to position the nine short performances.
 function lineup() {
   return (
     '<g id="lineup"><rect id="lineup-view" x="48" y="306" width="624" height="574" fill="none"/>' +
@@ -743,20 +526,44 @@ function invitation(p, o) {
 }
 
 export function chapters(o) {
-  const p = profile(o.code);
-  const list = [cover(p, o.year, o)];
-  if (o.stats && !o.fragment) list.push(overview(o.stats, o.nightDays, o.overview));
-  if (!o.fragment && o.stats?.months?.filter((m) => m.turns).length >= 2)
-    list.push(season(o.stats, o.season, o.monthNotes));
-  if (!o.fragment && o.stats?.projects?.highlights.length)
-    list.push(projects(o.stats.projects, o.projectStories));
-  if (o.incident) list.push(incident(o.incident));
-  if (o.stats && !o.fragment) list.push(receipt(o.stats, o.receipt));
-  if (o.scene) list.push(scene(o.scene));
-  list.push(pair(o.code), letter(p, o), invitation(p, o));
+  const p = profile(o.code),
+    ed = makeEdition(o, kit);
+  const list = [cover(p, o, ed)];
+  const full = o.stats && !o.fragment;
+  const add = {
+    data() {
+      if (full) list.push(ed.detail());
+      if (o.hiddenCode) list.push(ed.secret());
+    },
+    months() {
+      if (full && o.stats.months?.filter((m) => m.turns).length >= 2) list.push(ed.calendar());
+    },
+    files() {
+      if (full && o.stats.projects?.highlights.length) list.push(ed.archive());
+    },
+    bill() {
+      if (full)
+        list.push(
+          o.stats.evidence && !o.receipt
+            ? ed.diagnosis()
+            : ed.dress(receipt(o.stats, o.receipt), 'bill'),
+        );
+    },
+    scene() {
+      if (o.scene) list.push(ed.dress(scene(o.scene), 'scene'));
+    },
+    incident() {
+      if (o.incident)
+        list.push(
+          o.incident.times ? ed.dress(incident(o.incident), 'incident') : ed.moment(o.incident),
+        );
+    },
+  };
+  for (const key of ed.theme.order) add[key]();
+  list.push(ed.dress(pair(o.code, o.hiddenCode), 'pair'), ed.letter(), invitation(p, o));
   let offset = 0;
   return list.map(({ s, title, h }, i) => {
-    if (i > 0) s = s.replace(/>0[1-7]  \/  /, '>' + String(i + 1).padStart(2, '0') + '  /  ');
+    if (i > 0) s = s.replace(/>0[1-9]  \/  /, '>' + String(i + 1).padStart(2, '0') + '  /  ');
     const entry = { s, title, h, offset };
     offset += h;
     return entry;
@@ -779,6 +586,9 @@ export function art(o, pages) {
     )
     .join('');
   const defs =
+    '<image id="finale" width="1024" height="1536" href="data:image/png;base64,' +
+    asset('finale-' + editions[o.code].group + '.png') +
+    '"/>' +
     '<image id="cast" width="1254" height="1254" href="data:image/png;base64,' +
     asset('cast.png') +
     '"/>' +

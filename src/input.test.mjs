@@ -83,7 +83,7 @@ test('every profile has a printable two-line default and no statistics are fabri
   }
 });
 
-test('empty or fallback aggregates force fragment mode, explicit type has priority', () => {
+test('empty or fallback aggregates force fragment mode, explicit type cannot replace evidence', () => {
   for (const raw of [
     null,
     {},
@@ -95,9 +95,10 @@ test('empty or fallback aggregates force fragment mode, explicit type has priori
     assert.equal(o.fragment, true);
     assert.equal(o.stats, null);
   }
-  const o = normalize({ code: 'AUTO', stats });
-  assert.equal(o.code, 'AUTO');
-  assert.equal(o.stats.code, 'AUTO');
+  assert.throws(() => normalize({ code: 'AUTO', stats }), /冲突/);
+  const o = normalize({ code: 'EDIT', stats });
+  assert.equal(o.code, 'EDIT');
+  assert.equal(o.stats.code, 'EDIT');
   assert.equal(normalize({ stats, fragment: true }).fragment, true);
   assert.equal(normalize({ stats: { code: 'LATE', total: 4, nights: 4 } }).stats.counts.LATE, 4);
 });

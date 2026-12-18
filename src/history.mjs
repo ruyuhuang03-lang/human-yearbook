@@ -99,14 +99,14 @@ function collect(b, date, day, session, hits, verbs) {
   for (const hit of hits) b.topics.set(hit, (b.topics.get(hit) || 0) + 1);
   for (const v of verbs) b.actions[v] = (b.actions[v] || 0) + 1;
 }
-export function history(messages, year) {
+export function history(messages, year, timeZone) {
   const groups = new Map(),
     byDay = new Map(),
     byMonth = new Map();
   const rules = Object.entries(topics),
     verbs = Object.entries(actions);
   for (const { at, session, project, text } of messages) {
-    const date = Yearbook.parseDate(at);
+    const date = Yearbook.parseDate(at, timeZone);
     if (date?.year !== year || !text.trim()) continue;
     const day = date.month * 100 + date.day;
     const hits = rules.filter(([, v]) => v[1].test(text)).map(([k]) => k);

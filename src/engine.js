@@ -1,14 +1,24 @@
 /* Yearbook: local, inspectable matching rules. No records leave this function. */
 (() => {
   'use strict';
-  const codes = Object.freeze(['EDIT', 'AUTO', 'LATE', 'PLUS', 'CITE', 'SPEC', 'IDEA', 'LOVE', 'SAVE']);
+  const codes = Object.freeze([
+    'EDIT',
+    'AUTO',
+    'LATE',
+    'PLUS',
+    'CITE',
+    'SPEC',
+    'IDEA',
+    'LOVE',
+    'SAVE',
+  ]);
   const mapCodes = (fn) => Object.fromEntries(codes.map((c) => [c, fn(c)]));
   const zeros = () => mapCodes(() => 0);
 
   // A text can support several traits, but earns at most one hit per trait.
   const signals = {
     EDIT: /再(?:来|出|做|写|画|给|搞|调|换|试)(?:我|个|一个)?[一1两二三四五几\d]+版|换(?:一|个|一种)?(?:版|种|个说法|个风格)|改(?:回|稿|写|成|为|一下|一点|一点点|一改|得|掉|版|下|几处|几个)|(?:帮我|重新|再|还要|微|小|继续|反复|多次|往回|来回)(?:帮我)?(?:修改|调整|润色|改|优化|精简|缩短)|修改(?:一下|下|稿|意见)|重(?:写|画|做|来|构一下|排)|撤(?:回|销)|回(?:到|退到)(?:上|前|第|原)|还(?:是|原成)(?:用|要|上|前|第|原).{0,6}版|不够.{1,6}(?:再|改)|太(?:长|短)了|\b(?:revise|rewrite|redo|undo|revert|try again|another (?:version|draft)|go back to|make it (?:shorter|longer))\b/i,
-    AUTO: /你来设计|你设计|你来定|你定吧|你(?:自己|来)?(?:看着办|看着来|搞定|全权|安排|决定|定吧|做主|自行|自己来)|(?:放手|直接|自行|自主|全权|自动|全自动|一口气|全程)(?:帮我|给我|去|把.{0,15})?(?:做|办|搞|写|改|出|执行|完成|处理|生成|操作|决定|跑|推进|解决|实现|开发|发布|上线|交付|开干)|(?:别|不(?:用|必|需要|要)|无需|无须)(?:再|反复|每次|先)?(?:问|等我|跟我确认|向我确认|确认|请示)|全(?:都|部)?交给你|交给你了|只要结果|自己(?:想办法|决定)|\b(?:just (?:do|ship|implement|fix) it|you decide|go ahead|do it yourself|take care of it|no need to ask|without (?:asking|confirmation)|use your (?:own )?judg[e]?ment)\b/i,
+    AUTO: /你来设计|你设计|你来定|你定吧|全权交给你|你(?:自己|来)?(?:看着办|看着来|搞定|全权|安排|决定|定吧|做主|自行|自己来)|(?:放手|直接|自行|自主|全权|自动|全自动|一口气|全程)(?:帮我|给我|去|把.{0,15})?(?:做|办|搞|写|改|出|执行|完成|处理|生成|操作|决定|跑|推进|解决|实现|开发|发布|上线|交付|开干)|(?:别|不(?:用|必|需要|要)|无需|无须)(?:再|反复|每次|先)?(?:问|等我|跟我确认|向我确认|确认|请示)|全(?:都|部)?交给你|交给你了|只要结果|自己(?:想办法|决定)|\b(?:just (?:do|ship|implement|fix) it|you decide|go ahead|do it yourself|take care of it|no need to ask|without (?:asking|confirmation)|use your (?:own )?judg[e]?ment)\b/i,
     LATE: /(?:经常|习惯|喜欢|偏好|总是|常常|常在|倾向于)(?:在)?(?:熬夜|深夜|夜里|半夜|凌晨|通宵)|夜猫子|(?:凌晨|深夜|半夜).{0,8}(?:工作|写代码|开工|效率高|办公|在线)|\bnight owl\b|\bwork(?:s|ing)? (?:late at night|after midnight)\b/i,
     PLUS: /顺(?:便|带|手)|(?:还|另外|然后|同时|再|额外|继续|也|能不能|要|想)(?:帮我|给我|多|再|要|得|想|一并|需要|额外|增加)?(?:加(?:上|个|一|入|点|几|些|到|多|两|进)|增加|补充|补上|补个|附上|做(?:一|个)|支持|包含|带上|实现|考虑|拓展|扩展)|再加|追加|加(?:一个|个|一下|上).{0,8}(?:需求|功能|模块|选项|页面)|还有(?:一个|个|一点|件事)|\b(?:while you(?:'re| are) at it|also (?:add|include|support|build|make)|one more (?:thing|feature)|add (?:another|one more)|in addition|by the way)\b/i,
     CITE: /来源|出处|信源|查证|查一下|查一查|查资料|查阅|查找证据|我要证据|核(?:实|对|验|查)|复核|求证|佐证|引用|原文链接|参考文献|交叉验证|验(?:证|算)(?:一下|下|数据|真伪|结果|来源|是否|过|准确)|事实(?:检查|核查)|有(?:什么)?(?:依据|证据)|给(?:我|出)?(?:链接|证据|依据)|联网(?:搜|查)|搜(?:一下|一搜|集资料)|别(?:瞎|乱)?编|\b(?:cite|citations?|fact[- ]?check|verify|sources?|evidence|references?|cross[- ]?check|double[- ]?check|look it up)\b/i,
@@ -30,46 +40,178 @@
     SAVE: /(?:不|别|无需|禁止)(?:必|要|用|得|再|需要)?(?:长期|永久|自动|记录|写入|保存)?(?:记住|保存|留下|记录|写入|记忆|偏好)|仅(?:限|用)本次|只(?:限|在|对)(?:本次|当前)(?:会话|对话)?(?:有效|使用)|\b(?:do not (?:remember|save)|don't (?:remember|save)|this (?:chat|session) only)\b/i,
   };
 
-  function scan(text, counts, avoid) {
-    const parts = text.split(/[，。！；？,;!?\n]+/);
-    let matched = false;
+  // Keep this file standalone for agents that only have access to visible utterances.
+  // Marks can identify a semantic equivalent, but never add a date or an absent quote.
+  const identity = (value) => (typeof value === 'string' ? value.trim() : '');
+  const cleanKey = (value) => value.toLowerCase().replace(/\s+/g, ' ').trim();
+  const yearbookRequest =
+    /人类使用(?:报告|年报)|(?:^|[\s/$])human-yearbook\b|翻翻今年的对话和记忆|我倒要看看自己是哪一型/i;
+  const roster =
+    /九命改稿猫|甩手掌柜豚|凌晨包工熊|顺便八爪鱼|出处缉查鸮|条条有狸|脑洞繁殖兔|情绪发薪柴|记忆外包象/g;
+  function ownText(value) {
+    let s = identity(value);
+    if (
+      !s ||
+      yearbookRequest.test(s) ||
+      ((s.startsWith('{') || s.startsWith('[')) &&
+        /"(?:code|stats|hiddenCode|punch|messages|role)"\s*:/.test(s)) ||
+      new Set(s.match(roster)).size >= 2 ||
+      new Set(s.match(/\b(?:EDIT|AUTO|LATE|PLUS|CITE|SPEC|IDEA|LOVE|SAVE)\b/g)).size >= 4 ||
+      /^#\s*AGENTS\.md instructions|^Automation:[^\n]*\n\s*Automation ID:|^This session is being continued from a previous conversation/i.test(
+        s,
+      )
+    )
+      return '';
+    if (s.includes('<')) {
+      s = s.replace(
+        /<(instructions|user_instructions|heartbeat|system(?:-reminder)?|developer|assistant|tool(?:_result)?|environment_context|codex_delegation|task-notification|subagent_notification|bridge_context|bridge_instructions|quoted_text|blockquote|example|skill)\b[^>]*>[\s\S]*?(?:<\/\1>|$)/gi,
+        ' ',
+      );
+    }
+    let fence = '';
+    const lines = [];
+    for (const raw of s.split(/\r?\n/)) {
+      const row = raw.trim();
+      if (fence) {
+        if (row.startsWith(fence)) fence = '';
+        continue;
+      }
+      if (/^(?:```|~~~)/.test(row)) {
+        fence = row.slice(0, 3);
+        continue;
+      }
+      if (
+        !row ||
+        /^(?:>|(?:assistant|system|developer|tool|bot|AI|机器人|助手|系统|引用原文|引用内容|示例|例句|样例|示例输入|示例输出|Example|Sample|Quote)\s*[:：])/i.test(
+          row,
+        )
+      )
+        continue;
+      const line = row
+        .replace(/「[^「」]*」|『[^『』]*』|“[^“”]*”|‘[^‘’]*’|"[^"]*"|`[^`]*`/g, ' ')
+        .replace(/https?:\/\/\S+/gi, ' ')
+        .trim();
+      if (/[\p{L}\p{N}👍❤🫶]/u.test(line)) lines.push(line);
+    }
+    return lines.join('\n');
+  }
+
+  // Long scheduled instructions can differ by a run number or timestamp.
+  // Do not erase short genuine repeats. They still count as turns but vote
+  // at most once per day/session, irrespective of message volume.
+  function templateKey(text) {
+    if (text.length < 180) return '';
+    const compact = cleanKey(text).replace(/\d+/g, '#');
+    return compact.length >= 115 ? compact : '';
+  }
+
+  // Return counters separately. "先问我" is evidence against autonomy.
+  // "不用问我" delegates, despite containing the same character sequence.
+  const moreNegatives = {
+    EDIT: /(?:不用|不要|不必|别|无需|禁止)(?:再|重新|继续)?(?:改|润色|调整|重写|返工|重来|重做|重画)|\b(?:don't|do not|never) (?:edit|revise|rewrite|redo)\b/i,
+    AUTO: /(?:别|禁止|不要|不能|不允许)(?:你)?(?:擅自|自己|直接|自行|全权)?(?:做主|作主|决定|看着办|处理|执行|操作|安排)|先征得我的?同意/i,
+    PLUS: /(?:不要|别|无需|不必|不用|不能|禁止)(?:顺便|继续|额外|再|随手|擅自)*(?:加|补|扩|增|追加)|\b(?:do not|don't) add\b/i,
+    CITE: /(?:无须|不必|不用|不要|禁止|无需|别)(?:再|去|附|加|找|核对|标注|验证|给|查)*(?:核实|来源|证据|依据|链接|查证|搜|查|核对|验证)/,
+    SPEC: /(?:不要|不必|不用|无需|别)(?:按|遵照|限制|固定|输出|用|做成).{0,8}(?:表格|模板|格式|结构|JSON|Markdown)/i,
+    IDEA: /(?:不要|不用|别|不必|无需)(?:再|继续)?(?:提|想|给|出).{0,6}(?:主意|点子|创意|方案)/,
+    LOVE: /(?:不必|不用|无需|不要|别)(?:再|说)?(?:说谢谢|谢谢|感谢|道谢|夸我)/,
+    SAVE: /(?:不用|不要|不必|别|无需)(?:再|替我|帮我)?(?:记下来|记得|记住|留存|存入|保存|写入)/,
+  };
+  function scan(text, memory = false, marks) {
+    const parts = text.replace(/\d{16,}/g, '#').split(/[，。！；？,;!?\n]+/);
+    const yes = new Set(),
+      no = new Set(),
+      annotated = new Set();
     for (const c of codes) {
-      if (!avoid && c === 'LATE') continue;
-      let yes = false,
-        no = false;
+      if (!memory && c === 'LATE') continue;
       for (const part of parts) {
-        // “不要问我” expresses delegation even though it contains “要问我”.
-        const skipAsk =
+        const delegates =
           c === 'AUTO' &&
           /(?:别|不(?:用|必|需要|要)|无需|无须)(?:再|反复|每次|先)?(?:问我|跟我确认|向我确认|请示|确认)/.test(
             part,
           );
-        if (!skipAsk && opposite[c].test(part)) no = true;
-        else if (signals[c].test(part)) yes = true;
-        if (yes && (!avoid || no)) break;
+        if (!delegates && (opposite[c].test(part) || moreNegatives[c]?.test(part))) no.add(c);
+        else if (signals[c].test(part)) yes.add(c);
+        if (yes.has(c) && no.has(c)) break;
       }
-      if (yes) {
-        counts[c]++;
-        matched = true;
-      }
-      if (no && avoid) avoid[c]++;
     }
-    return matched;
+    if (Array.isArray(marks)) {
+      for (const mark of marks.slice(0, 8)) {
+        const c = mark?.code,
+          span = identity(mark?.span);
+        if (
+          !codes.includes(c) ||
+          c === 'LATE' ||
+          no.has(c) ||
+          span.length < 2 ||
+          span.length > 96 ||
+          !/[\p{L}]/u.test(span) ||
+          !text.includes(span)
+        )
+          continue;
+        yes.add(c);
+        annotated.add(c);
+      }
+    }
+    return { yes, no, annotated };
   }
 
-  // Date-only inputs have no hour. Convert instants with a timezone to device local time.
-  function parseDate(at) {
+  function canonicalZone(value) {
+    if (value === undefined) return new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    if (
+      typeof value === 'string' &&
+      value.length < 96 &&
+      /^[A-Za-z][A-Za-z0-9+./_-]*$/.test(value)
+    ) {
+      try {
+        return new Intl.DateTimeFormat('en', { timeZone: value }).resolvedOptions().timeZone;
+      } catch {}
+    }
+    throw new RangeError('请使用有效的 IANA 时区名');
+  }
+  const zoneFormats = new Map();
+  // Bare dates have no hour. Naive date-times are already local wall times.
+  // An instant with a zone is converted once, never by chopping off its offset.
+  function parseDate(at, timeZone) {
     const m =
       typeof at === 'string' &&
-      /^(\d{4})-(\d\d)-(\d\d)(?:[Tt ]([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:[Zz]|[+-]\d\d:?\d\d)?)?$/.exec(
+      /^(\d{4})-(\d\d)-(\d\d)(?:[Tt ]([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?([Zz]|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?$/.exec(
         at,
       );
     if (!m) return null;
     const dayCheck = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
     if (dayCheck.getUTCMonth() !== +m[2] - 1 || dayCheck.getUTCDate() !== +m[3]) return null;
-    if (!m[4]) return { year: +m[1], month: +m[2], day: +m[3], night: false, timed: false };
+    if (!m[5])
+      return { year: +m[1], month: +m[2], day: +m[3], night: !!m[4] && +m[4] < 5, timed: !!m[4] };
     const date = new Date(at.replace(' ', 'T'));
     if (!Number.isFinite(date.getTime())) return null;
+    if (timeZone !== undefined) {
+      if (!zoneFormats.has(timeZone)) {
+        const formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: canonicalZone(timeZone),
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric',
+          hour: 'numeric',
+          hourCycle: 'h23',
+        });
+        if (zoneFormats.size >= 8) zoneFormats.clear();
+        zoneFormats.set(timeZone, formatter);
+      }
+      const parts = Object.fromEntries(
+        zoneFormats
+          .get(timeZone)
+          .formatToParts(date)
+          .map(({ type, value }) => [type, +value]),
+      );
+      return {
+        year: parts.year,
+        month: parts.month,
+        day: parts.day,
+        night: parts.hour < 5,
+        timed: true,
+      };
+    }
     return {
       year: date.getFullYear(),
       month: date.getMonth() + 1,
@@ -80,13 +222,129 @@
   }
 
   function uniqueLeader(values) {
-    const leaders = codes.filter(
-      (c) => values[c] > 0 && values[c] === Math.max(...Object.values(values)),
-    );
+    const max = Math.max(...Object.values(values));
+    const leaders = codes.filter((c) => values[c] > 0 && values[c] === max);
     return leaders.length === 1 ? leaders[0] : null;
   }
 
-  function analyze({ messages = [], memories = [], year = new Date().getFullYear() } = {}) {
+  // A context is a calendar day × session. For missing metadata use the
+  // available axis, or a distinct phrase when neither is available. Cap
+  // continuous work to three contexts per date; LATE has one per night.
+  function contexts() {
+    const keys = new Map();
+    return {
+      add(day, session, text, mask = 0) {
+        const date = day || 0;
+        if (!keys.has(date)) keys.set(date, new Map());
+        const entries = keys.get(date),
+          key = session || (day ? '' : cleanKey(text));
+        // Bits remaining after intersection denote traits ALWAYS co-mentioned.
+        entries.set(key, (entries.get(key) ?? 511) & mask);
+      },
+      count(exclude = 0) {
+        let n = 0;
+        for (const [date, entries] of keys) {
+          let matches = 0;
+          for (const mask of entries.values()) if (!(mask & exclude)) matches++;
+          n += date ? Math.min(matches, 3) : matches;
+        }
+        return n;
+      },
+    };
+  }
+  function bucket() {
+    const days = new Set(),
+      months = new Set(),
+      sessions = new Set(),
+      projects = new Set(),
+      units = contexts();
+    return {
+      add(day, session, project, text, mask = 0, night = false) {
+        if (day) {
+          days.add(day);
+          months.add(Math.floor(day / 100));
+        }
+        if (session) sessions.add(session);
+        if (project) projects.add(project);
+        units.add(day, night ? '' : session, text, mask);
+      },
+      summary() {
+        return {
+          days: days.size,
+          months: months.size,
+          sessions: sessions.size,
+          projects: projects.size,
+          units: units.count(),
+        };
+      },
+      independent: (bit) => units.count(bit),
+    };
+  }
+
+  // Shrink small samples with two pseudo-contexts. LATE uses only days
+  // with a clock, discounts missing clock coverage, and never uses night
+  // message volume. These are design weights, not population percentiles.
+  const axes = { units: 45, days: 20, sessions: 15, months: 12, projects: 8 };
+  const nightAxes = { days: 60, months: 18, sessions: 15, projects: 7 };
+  const bit = (c) => (c === 'LATE' ? 0 : 1 << codes.indexOf(c));
+  function baseScore(code, e, all, dated) {
+    const late = code === 'LATE';
+    if (!e.units) return 0;
+    if (late && (e.days < 2 || e.days / all.days < 0.15 || all.days * 2 < dated)) return 0;
+    let weights = 0,
+      share = 0;
+    for (const [axis, weight] of Object.entries(late ? nightAxes : axes)) {
+      if (!all[axis]) continue;
+      weights += weight;
+      share += (weight * e[axis]) / (all[axis] + 2);
+    }
+    const reliability = e.units / (e.units + 2);
+    const coverage = late ? Math.sqrt(all.days / dated) : 1;
+    const opposition = 1 - (0.45 * e.counter) / (e.units + e.counter);
+    return 100 * (share / weights) * reliability * coverage * opposition;
+  }
+  function scoreFor(code, e, scope, days) {
+    return Math.round(baseScore(code, e, scope, days) * (100 + e.memoryDelta)) / 100;
+  }
+  function rank(evidence) {
+    return [...codes].sort(
+      (a, b) =>
+        evidence[b].score - evidence[a].score ||
+        evidence[b].units - evidence[a].units ||
+        evidence[b].days - evidence[a].days,
+    );
+  }
+  function pick(evidence, total) {
+    const ranking = rank(evidence),
+      primary = evidence[ranking[0]];
+    const code = primary.score > 0 ? ranking[0] : null;
+    const weak =
+      !code ||
+      total < 8 ||
+      primary.units < 3 ||
+      primary.days < 2 ||
+      evidence[ranking[1]].score * 10 >= primary.score * 9;
+    const hiddenCode =
+      code && total >= 8 && primary.units >= 3 && primary.days >= 2
+        ? ranking.slice(1).find((c) => {
+            const second = evidence[c];
+            return (
+              second.score > 0 &&
+              second.score * 10 >= primary.score * 3 &&
+              second.units >= 3 &&
+              second.independent >= 2 &&
+              second.days >= 2 &&
+              second.counter < second.units
+            );
+          }) || null
+        : null;
+    return { code, hiddenCode, ranking, weak };
+  }
+
+  function analyze({ messages = [], memories = [], year, timeZone } = {}) {
+    const zone = canonicalZone(timeZone);
+    const convert = timeZone === undefined ? undefined : zone;
+    if (year === undefined) year = parseDate(new Date().toISOString(), convert).year;
     if (!Number.isInteger(year) || year < 1000 || year > 9999)
       throw new RangeError('请传入四位数字年份');
     if (
@@ -95,15 +353,19 @@
       !Array.isArray(memories)
     )
       throw new TypeError('需要可迭代的消息与记忆数组');
+
     const counts = zeros(),
       memoryCounts = zeros(),
-      memoryAvoidCounts = zeros();
-    const dates = new Set(),
-      nightDates = new Set(),
-      ids = new Set(),
-      seen = new Set();
-    const months = Array(12).fill(0);
-    const timeline = new Map();
+      memoryAvoidCounts = zeros(),
+      annotations = zeros();
+    const all = bucket(),
+      clock = bucket(),
+      positives = mapCodes(bucket),
+      counters = mapCodes(contexts);
+    const months = Array(12).fill(0),
+      timeline = new Map(),
+      seen = new Set(),
+      templates = new Map();
     let returns = 0,
       finalGap = null,
       praiseGap = null;
@@ -115,101 +377,191 @@
       memoryHits = 0;
     let excludedYears = 0,
       invalidDates = 0,
-      empty = 0;
+      empty = 0,
+      filtered = 0;
+    const rows = [];
     for (const msg of messages) {
-      if (typeof msg?.text !== 'string' || !msg.text.trim()) {
+      if (!identity(msg?.text)) {
         empty++;
         continue;
       }
-      let night = false;
-      if (msg.at != null && msg.at !== '') {
-        const date = parseDate(msg.at);
-        if (!date) {
-          invalidDates++;
-          continue;
-        }
-        if (date.year !== year) {
-          excludedYears++;
-          continue;
-        }
+      const role = msg.role ?? msg.author?.role ?? msg.type;
+      if (
+        (role != null && !['user', 'human'].includes(role)) ||
+        msg.isSynthetic ||
+        msg.isMeta ||
+        msg.isSidechain ||
+        msg.isAutomated ||
+        msg.isCompactSummary ||
+        [msg, msg.metadata].some(
+          (v) =>
+            v?.is_hidden || v?.is_visually_hidden_from_conversation || v?.is_user_system_message,
+        )
+      ) {
+        filtered++;
+        continue;
+      }
+      const text = ownText(msg.text);
+      if (!text) {
+        filtered++;
+        continue;
+      }
+      const at = msg.at,
+        date = at == null || at === '' ? undefined : parseDate(at, convert);
+      if (date === null) {
+        invalidDates++;
+        continue;
+      }
+      if (date && date.year !== year) {
+        excludedYears++;
+        continue;
+      }
+      const session = identity(msg.session);
+      const key = templateKey(text);
+      if (key) {
+        if (!templates.has(key)) templates.set(key, { count: 0, sessions: new Set() });
+        const current = templates.get(key);
+        current.count++;
+        if (session) current.sessions.add(session);
+      }
+      rows.push({ text, at, date, session, project: identity(msg.project), marks: msg.marks, key });
+    }
+    for (const { text, at, date, session, project, marks, key } of rows) {
+      const repetition = templates.get(key);
+      if (repetition && (repetition.count >= 5 || repetition.sessions.size >= 3)) {
+        filtered++;
+        continue;
+      }
+      const day = date ? date.month * 100 + date.day : 0;
+      total++;
+      all.add(day, session, project, text);
+      if (session) sessioned++;
+      const { yes, no, annotated } = scan(text, false, marks);
+      if (date) {
         dated++;
         months[date.month - 1]++;
-        dates.add(date.month * 100 + date.day);
-        if (date.timed) timed++;
-        if (date.night) {
-          nightDates.add(date.month * 100 + date.day);
-          counts.LATE++;
-          night = true;
-        }
-        if (date.timed && typeof msg.session === 'string' && msg.session.trim()) {
-          if (!timeline.has(msg.session)) timeline.set(msg.session, []);
-          timeline.get(msg.session).push({
-            t: Date.parse(msg.at.replace(' ', 'T')),
-            final: /最后一版|就这版|定稿了|就定了|final (draft|version)/i.test(msg.text),
-            praise: signals.LOVE.test(msg.text),
-            edit: signals.EDIT.test(msg.text) && !opposite.EDIT.test(msg.text),
-          });
+        if (date.timed) {
+          timed++;
+          clock.add(day, session, project, text);
+          if (date.night) yes.add('LATE');
+          if (session) {
+            if (!timeline.has(session)) timeline.set(session, []);
+            const instant = /([Zz]|[+-]\d\d:?\d\d)$/.test(at);
+            timeline.get(session).push({
+              t: Date.parse(at.replace(' ', 'T') + (instant ? '' : 'Z')),
+              instant,
+              final: /最后一版|就这版|定稿了|就定了|final (draft|version)/i.test(text),
+              praise: yes.has('LOVE'),
+              edit: yes.has('EDIT'),
+            });
+          }
         }
       }
-      if (typeof msg.session === 'string' && msg.session.trim()) {
-        ids.add(msg.session.trim());
-        sessioned++;
+      if (
+        yes.has('EDIT') &&
+        /改回|还是.{0,4}第[一1]版|还是上一版|退回.{0,4}版|revert to/i.test(text)
+      )
+        returns++;
+      if (yes.size) hits++;
+      for (const c of no) counters[c].add(day, session, text);
+      for (const c of annotated) annotations[c]++;
+      for (const c of yes) counts[c]++;
+      // Keep the historical literal receipt but do not award affection for
+      // requesting a thank-you letter, or verification for reading source code.
+      if (
+        yes.has('LOVE') &&
+        !annotated.has('LOVE') &&
+        !signals.LOVE.test(text.replace(/感谢(?:信|函|词|卡|文案)/g, ''))
+      )
+        yes.delete('LOVE');
+      if (
+        yes.has('CITE') &&
+        !annotated.has('CITE') &&
+        !signals.CITE.test(text.replace(/\bsource (?:files?|code|maps?|directory)\b/gi, ''))
+      )
+        yes.delete('CITE');
+      const mask = [...yes].reduce((v, c) => v | bit(c), 0);
+      for (const c of yes) {
+        const late = c === 'LATE';
+        positives[c].add(day, session, project, text, late ? 0 : mask, late);
       }
-      total++;
-      if (/改回|还是.{0,4}第[一1]版|还是上一版|退回.{0,4}版|revert to/i.test(msg.text)) returns++;
-      if (scan(msg.text, counts, null) || night) hits++;
     }
-    // Compare consecutive timed user turns in one session. Only durations leave the engine.
+    // Compare adjacent turns from one session. Mixed clocks have no defensible elapsed time.
     for (const events of timeline.values()) {
+      if (events.some((e) => e.instant !== events[0].instant)) continue;
       events.sort((a, b) => a.t - b.t);
       for (let i = 1; i < events.length; i++) {
         const prev = events[i - 1],
           cur = events[i],
           gap = Math.round((cur.t - prev.t) / 1000);
         if (!cur.edit || gap <= 0 || gap > 86400) continue;
+        if (events[i - 2]?.t === prev.t || events[i + 1]?.t === cur.t) continue;
         if (prev.final) finalGap = Math.min(finalGap ?? Infinity, gap);
         if (prev.praise) praiseGap = Math.min(praiseGap ?? Infinity, gap);
       }
     }
-    for (const memory of memories) {
-      if (typeof memory !== 'string') continue;
-      const key = memory.trim().toLowerCase().replace(/\s+/g, ' ');
+    for (const value of memories) {
+      const memory = ownText(value),
+        key = cleanKey(memory);
       if (!key || seen.has(key)) continue;
       seen.add(key);
-      if (scan(memory, memoryCounts, memoryAvoidCounts)) memoryHits++;
+      const { yes, no } = scan(memory, true);
+      if (yes.size) memoryHits++;
+      for (const c of yes) memoryCounts[c]++;
+      for (const c of no) memoryAvoidCounts[c]++;
     }
-
-    // Integer hundredths prevent rounding from changing tie-breaks.
-    const points = mapCodes(
-      (c) => counts[c] * (100 + 5 * Math.max(-3, Math.min(3, memoryCounts[c] - memoryAvoidCounts[c]))),
-    );
-    const scores = mapCodes((c) => points[c] / 100);
-    const ranking = [...codes].sort((a, b) => points[b] - points[a] || counts[b] - counts[a]);
-    const code = counts[ranking[0]] > 0 ? ranking[0] : null;
-    const weak = !code || total < 8 || counts[code] < 3 || points[ranking[1]] * 10 >= points[code] * 9;
+    const population = all.summary(),
+      timedPopulation = clock.summary();
+    const behavior = zeros();
+    const evidence = mapCodes((c) => {
+      const e = positives[c].summary();
+      e.counter = counters[c].count();
+      e.annotated = annotations[c];
+      const base = baseScore(c, e, c === 'LATE' ? timedPopulation : population, population.days);
+      behavior[c] = Math.round(base * 10000);
+      e.memoryDelta = 5 * Math.max(-3, Math.min(3, memoryCounts[c] - memoryAvoidCounts[c]));
+      e.score = Math.round(base * (100 + e.memoryDelta)) / 100;
+      return e;
+    });
+    // A timestamp and a textual signal are independent. Two phrases that
+    // always share the same request do not establish a second habit.
+    const leader = rank(evidence)[0],
+      primary = bit(leader);
+    for (const c of codes) {
+      evidence[c].independent =
+        c === leader ? evidence[c].units : positives[c].independent(primary);
+    }
+    const { code, hiddenCode, weak, ranking } = pick(evidence, total);
+    const scores = mapCodes((c) => evidence[c].score);
     const memoryCode = uniqueLeader(memoryCounts),
-      behaviorCode = uniqueLeader(counts);
+      behaviorCode = uniqueLeader(behavior);
     const memoryRelation = !memoryHits
       ? 'none'
-      : !memoryCode || !behaviorCode || counts[behaviorCode] < 2
+      : !memoryCode || !behaviorCode || evidence[behaviorCode].units < 2
         ? 'uncertain'
         : memoryCode === behaviorCode
           ? 'match'
           : 'different';
-    const conflicts = ranking.filter((c) => counts[c] >= 2 && memoryAvoidCounts[c] > memoryCounts[c]);
+    const conflicts = ranking.filter(
+      (c) => evidence[c].units >= 2 && memoryAvoidCounts[c] > memoryCounts[c],
+    );
     return {
+      method: 'evidence-v2',
       year,
+      timeZone: zone,
       total,
       dated,
       timed,
       undated: total - dated,
-      days: dates.size,
+      days: population.days,
+      timedDays: timedPopulation.days,
       nights: counts.LATE,
-      nightDays: nightDates.size,
+      nightDays: evidence.LATE.days,
       sessioned,
-      sessions: ids.size,
+      sessions: population.sessions,
       months,
       empty,
+      filtered,
       invalidDates,
       excludedYears,
       counts,
@@ -222,9 +574,13 @@
       memoryCode,
       memoryRelation,
       conflicts,
+      population,
+      timedPopulation,
+      evidence,
       scores,
       ranking,
       code,
+      hiddenCode,
       weak,
       returns,
       finalGap,
@@ -232,5 +588,14 @@
     };
   }
 
-  globalThis.Yearbook = Object.freeze({ analyze, codes, parseDate });
+  globalThis.Yearbook = Object.freeze({
+    analyze,
+    codes,
+    parseDate,
+    canonicalZone,
+    ownText,
+    templateKey,
+    pick,
+    scoreFor,
+  });
 })();

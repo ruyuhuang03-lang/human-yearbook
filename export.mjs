@@ -66,12 +66,16 @@ function checkedHtml(file) {
   } catch {
     throw new ExportIssue('请选择不超过 64 MiB 的本地年报 HTML 文件。');
   }
-  const marker = /<meta\s+name=["']generator["']\s+content=["']Human Yearbook 0\.[34567]["']\s*\/?\s*>/i;
+  const marker =
+    /<meta\s+name=["']generator["']\s+content=["']Human Yearbook (?:0\.[34567]|2\.0)["']\s*\/?\s*>/i;
   const header = raw.split(/<\/head\s*>|<body\b/i, 1)[0];
-  if (!marker.test(header)) throw new ExportIssue('该文件缺少 Human Yearbook 年报标识，已取消导出。');
+  if (!marker.test(header))
+    throw new ExportIssue('该文件缺少 Human Yearbook 年报标识，已取消导出。');
   const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">`;
   const start = /<head\b[^>]*>/i;
-  return start.test(header) ? raw.replace(start, '$&' + policy) : raw.replace(marker, policy + '$&');
+  return start.test(header)
+    ? raw.replace(start, '$&' + policy)
+    : raw.replace(marker, policy + '$&');
 }
 
 function fileFromDOM(output, gif) {
@@ -81,7 +85,9 @@ function fileFromDOM(output, gif) {
       ? null
       : output
           .slice(body)
-          .match(/^<body\b[^>]*>\s*<pre\b[^>]*\bid=["']hy-out["'][^>]*>([^<]*)<\/pre>\s*<\/body>/i)?.[1]
+          .match(
+            /^<body\b[^>]*>\s*<pre\b[^>]*\bid=["']hy-out["'][^>]*>([^<]*)<\/pre>\s*<\/body>/i,
+          )?.[1]
           ?.trim();
   if (!text || text === 'ERROR')
     throw new ExportIssue('年报没有完成绘制。请打开 HTML 检查内容，或在报告内重新保存。');
@@ -156,7 +162,9 @@ function run(args) {
       result.stderr?.includes('Teardown watchdog expired') &&
       result.stdout?.subarray(-128).toString().trimEnd().endsWith('</html>');
     if (result.error || (result.status !== 0 && !lateShutdown))
-      throw new ExportIssue('本机浏览器未能完成导出。请检查 Chrome 是否可用，或使用年报内的保存功能。');
+      throw new ExportIssue(
+        '本机浏览器未能完成导出。请检查 Chrome 是否可用，或使用年报内的保存功能。',
+      );
     const png = fileFromDOM(result.stdout.toString('utf8'), gif);
     try {
       writeFileSync(target, png, { flag: 'wx', mode: 0o600 });
@@ -167,7 +175,9 @@ function run(args) {
           : '未能写入文件。请检查目标目录、磁盘空间和权限。',
       );
     }
-    console.log(gif ? 'GIF 420 × 530' : 'PNG ' + png.readUInt32BE(16) + ' × ' + png.readUInt32BE(20));
+    console.log(
+      gif ? 'GIF 420 × 530' : 'PNG ' + png.readUInt32BE(16) + ' × ' + png.readUInt32BE(20),
+    );
   } finally {
     try {
       rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

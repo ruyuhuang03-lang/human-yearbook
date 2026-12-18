@@ -29,6 +29,7 @@
         pending: '轻点开启配乐',
         missing: '当前浏览器不支持音频',
       }[mode];
+      if (Audio && score.title) audio.title += ' · 《' + score.title + '》';
       audio.setAttribute('aria-label', audio.title);
     }
     function ramp(node, level, seconds) {
@@ -148,7 +149,7 @@
       }
     });
 
-    // Short filtered paper swishes, wooden taps and pitched accents in D.
+    // Short noise and oscillator envelopes for the separate foley bus.
     function hit(source, t, length, level, attack, via) {
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, t);
@@ -179,37 +180,157 @@
       source.connect(filter);
       hit(source, t, len, volume, attack, filter);
     }
+    const note = (steps) => 440 * 2 ** ((score.tonic + steps - 69) / 12);
+    const ping = (n, delay, level = 0.044, length = 0.33, wave = 'sine') => {
+      const f = note(n);
+      tone(f, length, delay, level, f, wave);
+    };
+    function key(delay = 0, metal = false) {
+      rustle(metal ? 4100 : 2850, 760, 0.064, metal ? 0.114 : 0.082, delay);
+      tone(metal ? 670 : 385, 0.069, delay, 0.052, metal ? 256 : 152, 'triangle');
+      if (metal) {
+        tone(1800, 0.096, delay + 0.006, 0.023, 1680);
+        rustle(1730, 992, 0.047, 0.084, delay + 0.036);
+      }
+    }
+    function swish() {
+      rustle(620, 3400, 0.24, 0.091, 0, 0.07);
+      rustle(2750, 440, 0.15, 0.061, 0.088, 0.02);
+    }
+    function stamp() {
+      tone(170, 0.24, 0, 0.155, 48, 'triangle');
+      rustle(1000, 400, 0.155, 0.25);
+      tone(460, 0.09, 0.009, 0.047, 136);
+    }
+    function bubble(delay, octave = 1) {
+      tone(348 * octave, 0.21, delay, 0.061, 842 * octave);
+      tone(738 * octave, 0.14, delay + 0.017, 0.023, 1290 * octave);
+    }
+    function shutter() {
+      rustle(3450, 480, 0.111, 0.18, 0.006, 0.009);
+      tone(430, 0.092, 0.016, 0.077, 140, 'triangle');
+      rustle(4700, 1530, 0.128, 0.13, 0.083, 0.011);
+      tone(194, 0.081, 0.091, 0.064, 79, 'triangle');
+    }
+    function birdSong() {
+      for (const delay of [0, 0.137, 0.39]) {
+        tone(1320, 0.2, delay, 0.022, 2510);
+        tone(1960, 0.13, delay + 0.062, 0.019, 1340);
+      }
+    }
+    // 'action' is a quiet sync point; 'message' is the larger reaction at 5.53s.
+    // Cameo and reel cues borrow their guest's timbre, but stay in the owner's key.
+    function signature(role, cue) {
+      const small = cue === 'action' || cue === 'type' || cue === 'folder';
+      switch (role) {
+        case 'LATE':
+          if (cue === 'page') return swish();
+          if (cue === 'seal') return stamp();
+          if (small) return key();
+          ping(14, 0, 0.053);
+          ping(19, 0.09, 0.047, 0.45);
+          break;
+        case 'EDIT':
+          if (cue === 'seal' || cue === 'message') return stamp();
+          if (cue === 'page' || cue === 'folder') return swish();
+          // The two strokes of a red cross; the softer third stroke rubs it out.
+          rustle(1740, 3290, 0.158, 0.12, 0.002, 0.018);
+          rustle(2660, 1530, 0.16, 0.115, 0.104, 0.022);
+          if (!small) rustle(1750, 860, 0.23, 0.111, 0.24, 0.041);
+          break;
+        case 'PLUS':
+          if (cue === 'message' || cue === 'seal' || cue === 'cameo') {
+            [7, 12, 16, 19, 24].forEach((n, i) =>
+              ping(n, 0.057 * i, 0.029, i === 4 ? 0.28 : 0.112, 'square'),
+            );
+          } else {
+            ping(12, 0, 0.027, 0.082, 'square');
+            ping(19, 0.056, 0.024, 0.19, 'square');
+          }
+          break;
+        case 'AUTO':
+          if (cue === 'page') {
+            rustle(360, 1340, 0.3, 0.097, 0, 0.13);
+            rustle(740, 480, 0.3, 0.093, 0.154, 0.085);
+            return;
+          }
+          // Two ice cubes against the glass, with a slightly inharmonic overtone.
+          [0, 0.087].forEach((d, i) => {
+            ping(i ? 24 : 19, d, 0.045, 0.24);
+            tone(i ? 2234 : 1903, 0.129, d + 0.005, 0.017);
+            rustle(3350, 870, 0.113, 0.067, d);
+          });
+          if (!small) bubble(0.17, 0.72);
+          break;
+        case 'CITE':
+          if (cue === 'message' || cue === 'seal' || cue === 'cameo') return shutter();
+          key(0, true);
+          if (cue !== 'type') key(0.088, true);
+          if (cue === 'page') ping(19, 0.168, 0.041, 0.55);
+          break;
+        case 'SPEC':
+          // Vernier: pawl, short servo glide, detent.
+          tone(1040, 0.053, 0, 0.061, 800, 'triangle');
+          rustle(3100, 880, 0.054, 0.077, 0.008);
+          if (!small) {
+            tone(245, 0.213, 0.04, 0.042, 574, 'triangle');
+            rustle(1380, 4650, 0.153, 0.071, 0.052, 0.039);
+            tone(1510, 0.068, 0.187, 0.055, 980, 'triangle');
+          }
+          break;
+        case 'IDEA':
+          bubble(0, 0.92);
+          if (!small) {
+            bubble(0.098, 1.13);
+            bubble(0.203, 1.36);
+            rustle(635, 2360, 0.29, 0.081, 0.094, 0.098);
+          }
+          break;
+        case 'LOVE':
+          tone(167, 0.22, 0, 0.089, 75);
+          tone(154, 0.2, 0.138, 0.067, 67);
+          ping(12, 0.032, 0.042, 0.39);
+          ping(24, 0.038, 0.016, 0.175);
+          if (!small) {
+            ping(16, 0.146, 0.036, 0.48);
+            ping(19, 0.262, 0.033, 0.72);
+          }
+          break;
+        case 'SAVE':
+          // Projector teeth, followed by the hollow stop of the slide tray.
+          for (let i = 0; i < (small ? 3 : 6); i++) {
+            const d = 0.047 * i;
+            rustle(i % 2 ? 980 : 1710, 610, 0.059, 0.123, d);
+            tone(280, 0.058, d + 0.005, 0.039, i % 2 ? 99 : 168, 'triangle');
+          }
+          if (!small) {
+            rustle(4180, 476, 0.17, 0.118, 0.273);
+            tone(154, 0.156, 0.295, 0.12, 72);
+          }
+          break;
+      }
+    }
     state.fx = (kind, index = 0) => {
       if (!sounding() || !fx || ctx.currentTime - lastEffect < 0.05) return;
       lastEffect = ctx.currentTime;
-      if (kind === 'type') {
-        rustle(2850, 760, 0.061, 0.077);
-        tone(390, 0.066, 0, 0.047, 152, 'triangle');
-      } else if (kind === 'page') {
-        rustle(620, 3400, 0.24, 0.088, 0, 0.07);
-        rustle(2750, 440, 0.15, 0.049, 0.088, 0.02);
-      } else if (kind === 'seal') {
-        tone(170, 0.24, 0, 0.16, 48, 'triangle');
-        rustle(1000, 400, 0.155, 0.25);
-        tone(460, 0.09, 0.009, 0.047, 136);
-      } else if (kind === 'month') {
-        const f =
-          [
-            293.665, 329.63, 369.99, 440, 493.88, 587.33, 659.26, 739.99, 880, 987.77, 1174.66,
-            1318.5,
-          ][index] || 587;
-        tone(f, 0.39, 0, 0.067);
-        tone(f * 2, 0.116, 0.009, 0.014);
+      const role = Object.hasOwn(score.cueTimes, index) ? index : score.code;
+      const minor = ['CITE', 'SPEC'].includes(score.code);
+      if (kind === 'month') {
+        const steps = [0, 2, minor ? 3 : 4, 7, minor ? 10 : 9];
+        const n = Number.isInteger(index) && index >= 0 && index < 12 ? index : 5;
+        const pitch = steps[n % 5] + 12 * Math.floor(n / 5);
+        ping(pitch, 0, 0.064, 0.38, score.code === 'PLUS' ? 'triangle' : 'sine');
+        ping(pitch + 12, 0.009, 0.012, 0.11);
       } else if (kind === 'sun') {
-        [293.665, 440, 587.33, 739.99, 880].forEach((f, i) => tone(f, 1.4, i * 0.122, 0.04));
-      } else if (kind === 'message' || kind === 'copy') {
-        tone(kind === 'message' ? 659.26 : 587.33, 0.32, 0, 0.051);
-        tone(kind === 'message' ? 987.77 : 880, 0.44, 0.085, 0.043);
-      } else if (kind === 'folder') {
-        rustle(1850, 720, 0.145, 0.088, 0, 0.02);
-        tone(233, 0.079, 0.058, 0.035, 113, 'triangle');
+        [0, 7, 12, minor ? 15 : 16, 19].forEach((n, i) => ping(n, i * 0.123, 0.04, 1.34));
+        if (role === 'LATE') birdSong();
+      } else if (kind === 'copy') {
+        ping(12, 0, 0.054);
+        ping(19, 0.085, 0.044, 0.45);
       } else if (kind === 'pop') {
-        tone(349, 0.135, 0, 0.051, 698);
+        bubble(0);
+      } else if (['type', 'page', 'seal', 'message', 'folder', 'action', 'cameo'].includes(kind)) {
+        signature(role, kind);
       }
     };
     start();
